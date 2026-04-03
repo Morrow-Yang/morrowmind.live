@@ -1,0 +1,33 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<h1>Hello, I'm Mingt.</h1>
+			<p>
+				Welcome to my personal corner of the internet. I'm a curious builder who enjoys
+				writing about technology, projects, and ideas.
+			</p>
+			<p>
+				This site is where I share what I'm learning, document side projects, and keep
+				a running log of thoughts. Feel free to explore the <a href="/blog">blog</a> or
+				learn more <a href="/about">about me</a>.
+			</p>
+			<p>
+				If you'd like to get in touch, you can find me on GitHub or drop me an email.
+				Thanks for stopping by!
+			</p>
+		</main>
+		<Footer />
+	</body>
+</html>
