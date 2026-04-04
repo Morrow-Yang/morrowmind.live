@@ -2,7 +2,7 @@
 title: 'Welcome to My Site'
 description: 'A quick hello and what to expect here.'
 pubDate: 'Apr 03 2026'
-heroImage: '/blog-placeholder-1.jpg'
+heroImage: '../../assets/blog-placeholder-1.jpg'
 ---
 
 This is the first post on my new homepage. I built this site to have a simple, fast place to share what I'm learning and write about projects I care about.
