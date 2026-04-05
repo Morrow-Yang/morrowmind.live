@@ -3,6 +3,7 @@ title: 'Who am I? A little more about my life'
 description: 'Thank you for your interests in knowing more about me, beyond those titles.'
 pubDate: 'Apr 05 2026'
 heroImage: '../../assets/heroImage_whoami.jpg'
+hidden: true
 ---
 
 老家四川达州人，从小在重庆长大。
