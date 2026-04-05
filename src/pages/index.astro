@@ -11,38 +11,41 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 		<style>
 			.about-layout {
-				display: grid;
-				grid-template-columns: 260px minmax(0, 720px);
-				gap: 4rem;
-				max-width: 1100px;
+				display: flex;
+				flex-direction: column;
+				gap: 2rem;
+				width: auto;
+				max-width: 720px;
 				margin: 0 auto;
-				padding: 2rem 1.5rem 4rem;
-				align-items: start;
+				padding: 1rem 1rem 3rem;
+				align-items: center;
 			}
 			.sidebar {
-				position: sticky;
-				top: 2rem;
+				position: static;
+				text-align: center;
+				width: 100%;
 			}
 			.sidebar .profile-photo {
-				width: 180px;
-				height: 180px;
+				width: 140px;
+				height: 140px;
 				border-radius: 50%;
 				object-fit: cover;
 				box-shadow: var(--box-shadow);
-				margin-bottom: 1.25rem;
+				margin: 0 auto 1rem;
 			}
 			.sidebar h1 {
-				font-size: 1.8rem;
+				font-size: 1.5rem;
 				margin-bottom: 0.3rem;
 			}
 			.sidebar .tagline {
-				font-size: 1rem;
+				font-size: 0.95rem;
 				color: rgb(var(--gray));
 				margin-bottom: 1.25rem;
 			}
 			.sidebar .contact-mini {
 				display: flex;
 				flex-wrap: wrap;
+				justify-content: center;
 				gap: 0.5rem;
 				margin-bottom: 1.5rem;
 			}
@@ -101,6 +104,12 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				font-size: 0.8rem;
 				color: rgb(var(--gray));
 			}
+			.institution-badges {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: center;
+				gap: 0.5rem;
+			}
 
 			.edu-card {
 				display: flex;
@@ -118,8 +127,8 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				box-shadow: var(--box-shadow);
 			}
 			.edu-card .logo-img {
-				width: 44px;
-				height: 44px;
+				width: 40px;
+				height: 40px;
 				object-fit: contain;
 				flex-shrink: 0;
 				border-radius: 6px;
@@ -128,12 +137,12 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				line-height: 1.45;
 			}
 			.edu-card .edu-body strong {
-				font-size: 1.05rem;
+				font-size: 1rem;
 				display: block;
 				color: rgb(var(--black));
 			}
 			.edu-card .edu-body span {
-				font-size: 0.92rem;
+				font-size: 0.9rem;
 				color: rgb(var(--gray));
 			}
 			.edu-card,
@@ -143,15 +152,16 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 			}
 
 			.content {
+				width: 100%;
 				min-width: 0;
 			}
 			.content .section {
-				margin-bottom: 2.5rem;
+				margin-bottom: 2rem;
 			}
 			.content h2 {
-				font-size: 1.4rem;
-				margin-bottom: 0.8rem;
-				padding-bottom: 0.3rem;
+				font-size: 1.25rem;
+				margin-bottom: 0.7rem;
+				padding-bottom: 0.25rem;
 				border-bottom: 2px solid rgb(var(--gray-light));
 			}
 			.content p {
@@ -161,34 +171,59 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				padding-left: 1.2rem;
 			}
 			.content li {
-				margin-bottom: 0.9rem;
+				margin-bottom: 0.8rem;
 			}
-			@media (max-width: 900px) {
+
+			@media (min-width: 800px) {
 				.about-layout {
-					grid-template-columns: 1fr;
+					display: grid;
+					grid-template-columns: 260px minmax(0, 1fr);
+					flex-direction: row;
 					gap: 2rem;
-					padding-top: 1rem;
+					max-width: 1300px;
+					padding: 2rem 1rem 4rem;
+					align-items: start;
 				}
 				.sidebar {
-					position: static;
-					width: 100%;
-					text-align: center;
+					position: sticky;
+					top: 2rem;
+					text-align: left;
+					width: auto;
 				}
 				.sidebar .profile-photo {
-					margin-left: auto;
-					margin-right: auto;
+					width: 200px;
+					height: 200px;
+					margin: 0 0 1.25rem 0;
+				}
+				.sidebar h1 {
+					font-size: 1.9rem;
+				}
+				.sidebar .tagline {
+					font-size: 1rem;
 				}
 				.sidebar .contact-mini {
-					justify-content: center;
+					justify-content: flex-start;
 				}
 				.institution-badges {
-					display: flex;
-					flex-wrap: wrap;
-					justify-content: center;
-					gap: 0.5rem;
+					display: block;
 				}
-				.institution-badge {
-					margin-bottom: 0;
+				.edu-card .logo-img {
+					width: 44px;
+					height: 44px;
+				}
+				.edu-card .edu-body strong {
+					font-size: 1.08rem;
+				}
+				.content .section {
+					margin-bottom: 2.5rem;
+				}
+				.content h2 {
+					font-size: 1.45rem;
+					margin-bottom: 0.8rem;
+					padding-bottom: 0.3rem;
+				}
+				.content li {
+					margin-bottom: 0.9rem;
 				}
 			}
 		</style>
@@ -234,8 +269,9 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 					<a href="https://www.yale.edu" target="_blank" class="institution-badge">
 						<img src="/yale-logo.svg" class="logo-img" alt="Yale shield" />
 						<div class="info">
-							<strong>Yale Summer Session</strong>
-							<span>2025.6 - 2025.8</span>
+							<strong>Yale University</strong>
+							<span>2025.6 - 2025.8</span> <br />
+							<span>Summer Session</span>
 						</div>
 					</a>
 				</div>
@@ -259,10 +295,10 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 					<a href="https://yuanpei.pku.edu.cn" target="_blank" class="edu-card">
 						<img src="/pku-logo.svg" class="logo-img" alt="PKU seal" />
 						<div class="edu-body">
-							<strong>Peking University, Yuanpei College</strong>
+							<strong>Yuanpei College, Peking University</strong>
 							<span>2024.8 – Present</span> <br /> 
 							<span>B.S. in Psychology</span> <br />							
-							<span>Course track: AI + Psychology</span>
+							<span>Course track: AI + Psyc and Cog Sciences</span>
 						</div>
 					</a>
 					<a href="https://summer.yale.edu" target="_blank" class="edu-card">
@@ -321,6 +357,17 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 						<strong>Media & workflow:</strong> Adobe Premiere Pro · MS Office
 					</p>
 				</div>
+
+				<div class="section">
+					<h2>Misc</h2>
+					<p>
+						I warmly welcome new friends. Besides discussing study, research, work, and other things that might make us anxious, feel free to chat with me about your hobbies. Sharing the same hobbies makes chatting more enjoyable. 
+						You can visit this <a href="/blog/hobbies/">page</a>. (written in my native language, <strong>Chinese</strong>) to learn more about me if you're interested. 
+					</p>
+					<div style="margin-top: 1rem;"
+						><script type="text/javascript" id="clustrmaps" src="//clustrmaps.com/map_v2.js?d=JgYJpQV1zyj2Topoy0dmhLCgYOjx2QNTk6xHF7mX7SI&cl=ffffff&w=a"></script>
+					</div>
+				</div>
 			</div>
 		</main>
 		<Footer />
@@ -330,11 +377,11 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 			(function () {
 				const btn = document.getElementById('wechat-btn');
 				const toast = document.getElementById('toast');
-				let timer = null;
+				let timer: ReturnType<typeof setTimeout> | null = null;
 				if (!btn || !toast) return;
 				btn.addEventListener('click', function () {
 					toast.classList.add('show');
-					if (timer) clearTimeout(timer);
+					if (timer !== null) clearTimeout(timer);
 					timer = setTimeout(function () {
 						toast.classList.remove('show');
 					}, 2500);
