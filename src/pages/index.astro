@@ -232,7 +232,15 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 		<Header />
 		<main class="about-layout">
 			<aside class="sidebar">
-				<img src="/profile.jpg" alt="Mingtian Yang" class="profile-photo" />
+				<img id="profile-photo" src="/profile.jpg" alt="Mingtian Yang" class="profile-photo" />
+				<script>
+					(function () {
+						var photos = ['/生活照.jpg', '/生活照2.jpg', '/生活照3.jpg'];
+						var pick = photos[Math.floor(Math.random() * photos.length)];
+						var img = document.getElementById('profile-photo');
+						if (img) img.src = pick;
+					})();
+				</script>
 				<h1>Mingtian Yang</h1>
 				<p class="tagline">Psychology · AI · Interdisciplinary Explorer</p>
 
@@ -258,7 +266,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				</div>
 
 				<div class="institution-badges">
-					<a href="https://yuanpei.pku.edu.cn" target="_blank" class="institution-badge">
+					<a href="https://pku.edu.cn" target="_blank" class="institution-badge">
 						<img src="/pku-logo.svg" class="logo-img" alt="PKU seal" />
 						<div class="info">
 							<strong>Peking University</strong>							
