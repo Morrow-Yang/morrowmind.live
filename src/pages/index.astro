@@ -232,12 +232,12 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 		<Header />
 		<main class="about-layout">
 			<aside class="sidebar">
-				<img id="profile-photo" src="/profile.jpg" alt="Mingtian Yang" class="profile-photo" />
+				<img id="profile-photo" alt="Mingtian Yang" class="profile-photo" />
 				<script>
 					(function () {
 						var photos = ['/生活照.jpg', '/生活照2.jpg', '/生活照3.jpg'];
 						var pick = photos[Math.floor(Math.random() * photos.length)];
-						var img = document.getElementById('profile-photo') as HTMLImageElement | null;
+						var img = document.getElementById('profile-photo');
 						if (img) img.src = pick;
 					})();
 				</script>
