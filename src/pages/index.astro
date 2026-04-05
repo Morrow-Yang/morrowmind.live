@@ -102,6 +102,45 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				color: rgb(var(--gray));
 			}
 
+			.edu-card {
+				display: flex;
+				align-items: flex-start;
+				gap: 1rem;
+				padding: 1rem 1.25rem;
+				border-radius: 12px;
+				background: white;
+				border: 1px solid rgb(var(--gray-light));
+				margin-bottom: 1rem;
+				transition: transform 0.15s ease, box-shadow 0.15s ease;
+			}
+			.edu-card:hover {
+				transform: translateY(-1px);
+				box-shadow: var(--box-shadow);
+			}
+			.edu-card .logo-img {
+				width: 44px;
+				height: 44px;
+				object-fit: contain;
+				flex-shrink: 0;
+				border-radius: 6px;
+			}
+			.edu-card .edu-body {
+				line-height: 1.45;
+			}
+			.edu-card .edu-body strong {
+				font-size: 1.05rem;
+				display: block;
+				color: rgb(var(--black));
+			}
+			.edu-card .edu-body span {
+				font-size: 0.92rem;
+				color: rgb(var(--gray));
+			}
+			.edu-card a {
+				text-decoration: none;
+				color: inherit;
+			}
+
 			.content {
 				min-width: 0;
 			}
@@ -216,15 +255,28 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 				<div class="section">
 					<h2>Education</h2>
+					<a href="https://yuanpei.pku.edu.cn" target="_blank" class="edu-card">
+						<img src="/pku-logo.svg" class="logo-img" alt="PKU seal" />
+						<div class="edu-body">
+							<strong>Peking University, Yuanpei College</strong>
+							<span>B.S. in Psychology · Course track: AI + Psychology · 2024.8 – Present</span>
+						</div>
+					</a>
+					<a href="https://summer.yale.edu" target="_blank" class="edu-card">
+						<img src="/yale-logo.svg" class="logo-img" alt="Yale shield" />
+						<div class="edu-body">
+							<strong>Yale University</strong>
+							<span>Summer Session · Global academic immersion program · 2025.6 – 2025.8</span>
+						</div>
+					</a>
+				</div>
+
+				<div class="section">
+					<h2>Award</h2>
 					<div class="card">
-						<strong>Peking University, Yuanpei College</strong> — B.S. in Psychology (2024.8 – Present)
+						<strong>Second-Class Scholarship for Academic Excellence</strong>
 						<br />
-						<span style="color: rgb(var(--gray));">Course track: AI + Psychology</span>
-					</div>
-					<div class="card" style="margin-top: 1rem;">
-						<strong>Yale University</strong> — Summer Session (2025.6 – 2025.8)
-						<br />
-						<span style="color: rgb(var(--gray));">Global academic immersion program</span>
+						<span style="color: rgb(var(--gray));">School of Psychological and Cognitive Sciences, Peking University</span>
 					</div>
 				</div>
 
