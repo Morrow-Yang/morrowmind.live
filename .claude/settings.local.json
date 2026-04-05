@@ -14,7 +14,12 @@
       "WebFetch(domain:www.google.com)",
       "Bash(ls:*)",
       "WebFetch(domain:raw.githubusercontent.com)",
-      "WebFetch(domain:geng-haoran.github.io)"
+      "WebFetch(domain:geng-haoran.github.io)",
+      "WebFetch(domain:clustrmaps.com)",
+      "WebFetch(domain:github.com)",
+      "Bash(gh api:*)",
+      "WebFetch(domain:roujinn.github.io)",
+      "Bash(do echo:*)"
     ]
   }
 }
