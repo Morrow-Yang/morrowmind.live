@@ -1,30 +1,16 @@
 ---
-import Layout from '../layouts/BlogPost.astro';
+import BaseHead from '../components/BaseHead.astro';
+import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 ---
 
-<Layout
-	title="About Me"
-	description="A little bit about who I am and what I do."
-	pubDate={new Date('April 03 2026')}
->
-	<p>
-		Hi, I'm Mingt. I built this site as a place to collect my thoughts, share what I'm working on,
-		and practice writing in public.
-	</p>
-
-	<p>
-		By day, I spend a lot of time thinking about software, systems, and how things fit together.
-		By night, I'm usually tinkering with side projects, reading, or trying to learn something new.
-	</p>
-
-	<p>
-		This blog is powered by <a href="https://astro.build/">Astro</a> and hosted on
-		<a href="https://pages.github.com/">GitHub Pages</a>. I wanted a fast, simple site with no
-		database and no complexity - just Markdown files and clean HTML.
-	</p>
-
-	<p>
-		If something here resonates with you, or if you just want to say hello, feel free to reach out.
-		I believe the best conversations often start from a random blog post or a shared curiosity.
-	</p>
-</Layout>
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<meta http-equiv="refresh" content="0;url=/" />
+		<link rel="canonical" href="/" />
+	</head>
+	<body>
+		<p>Redirecting to <a href="/">home</a>...</p>
+	</body>
+</html>

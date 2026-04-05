@@ -153,3 +153,91 @@ hr {
 	/* added line to stop words getting smushed together (as they go onto separate lines and some screen readers do not understand line feeds as a space */
 	white-space: nowrap;
 }
+
+/* Utility classes for academic portfolio */
+.section {
+	margin-bottom: 3rem;
+}
+.section h2 {
+	font-size: 1.75rem;
+	margin-bottom: 1rem;
+	padding-bottom: 0.4rem;
+	border-bottom: 2px solid rgb(var(--gray-light));
+}
+
+.card {
+	background: white;
+	border-radius: 12px;
+	padding: 1.5rem;
+	box-shadow: 0 2px 8px rgba(var(--black), 6%);
+	transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.card:hover {
+	transform: translateY(-2px);
+	box-shadow: var(--box-shadow);
+}
+
+.contact-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 1rem;
+	margin-top: 1rem;
+}
+.contact-grid a,
+.contact-grid button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	padding: 0.9rem 1rem;
+	border-radius: 10px;
+	border: 1px solid rgb(var(--gray-light));
+	background: white;
+	color: rgb(var(--black));
+	text-decoration: none;
+	font-size: 1rem;
+	cursor: pointer;
+	transition: background 0.15s ease, border-color 0.15s ease;
+}
+.contact-grid a:hover,
+.contact-grid button:hover {
+	background: rgb(var(--gray-light));
+	border-color: rgb(var(--gray));
+}
+
+.tag {
+	display: inline-block;
+	padding: 0.25em 0.6em;
+	border-radius: 999px;
+	background: rgba(var(--gray-light), 1);
+	color: rgb(var(--gray-dark));
+	font-size: 0.85rem;
+	margin: 0 0.35rem 0.5rem 0;
+}
+
+.toast {
+	position: fixed;
+	bottom: 1.5rem;
+	left: 50%;
+	transform: translateX(-50%);
+	background: rgb(var(--black));
+	color: white;
+	padding: 0.75rem 1.25rem;
+	border-radius: 8px;
+	box-shadow: var(--box-shadow);
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.3s ease;
+	z-index: 1000;
+	font-size: 0.95rem;
+}
+.toast.show {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+@media (max-width: 720px) {
+	.contact-grid {
+		grid-template-columns: 1fr;
+	}
+}

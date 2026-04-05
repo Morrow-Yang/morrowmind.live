@@ -9,25 +9,146 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 <html lang="en">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<style>
+			.hero {
+				text-align: center;
+				padding: 2.5rem 0 1.5rem;
+			}
+			.hero h1 {
+				font-size: 2.8rem;
+				margin-bottom: 0.5rem;
+			}
+			.hero .tagline {
+				font-size: 1.2rem;
+				color: rgb(var(--gray));
+				margin-bottom: 1.5rem;
+			}
+			.hero p {
+				max-width: 640px;
+				margin: 0 auto 1.5rem;
+			}
+
+			.section ul {
+				padding-left: 1.2rem;
+			}
+			.section li {
+				margin-bottom: 0.6rem;
+			}
+
+			.contact-grid svg {
+				flex-shrink: 0;
+			}
+		</style>
 	</head>
 	<body>
 		<Header />
 		<main>
-			<h1>Hello, I'm Mingt.</h1>
-			<p>
-				Welcome to my personal corner of the internet. I'm a curious builder who enjoys
-				writing about technology, projects, and ideas.
-			</p>
-			<p>
-				This site is where I share what I'm learning, document side projects, and keep
-				a running log of thoughts. Feel free to explore the <a href="/blog">blog</a> or
-				learn more <a href="/about">about me</a>.
-			</p>
-			<p>
-				If you'd like to get in touch, you can find me on GitHub or drop me an email.
-				Thanks for stopping by!
-			</p>
+			<div class="hero">
+				<h1>Mingtian Yang</h1>
+				<p class="tagline">Researcher · Developer · Curious Thinker</p>
+				<p>
+					I am a graduate student with a strong interest in algorithms, systems, and machine learning.
+					My work sits at the intersection of theoretical insight and practical implementation.
+					I enjoy building tools, analyzing complex problems, and writing about what I learn along the way.
+				</p>
+			</div>
+
+			<div class="section">
+				<h2>Education</h2>
+				<div class="card">
+					<strong>M.S. in Computer Science</strong> — Your University (2024 – Present)
+					<br />
+					<span style="color: rgb(var(--gray));">Focus: Machine Learning, Distributed Systems</span>
+				</div>
+				<div class="card" style="margin-top: 1rem;">
+					<strong>B.S. in Computer Science</strong> — Your University (2020 – 2024)
+					<br />
+					<span style="color: rgb(var(--gray));">Honors: Cum Laude · GPA: 3.8/4.0</span>
+				</div>
+			</div>
+
+			<div class="section">
+				<h2>Research Interests</h2>
+				<p>
+					<span class="tag">Machine Learning</span>
+					<span class="tag">Optimization Algorithms</span>
+					<span class="tag">Distributed Systems</span>
+					<span class="tag">Natural Language Processing</span>
+					<span class="tag">Software Engineering</span>
+				</p>
+				<p>
+					I am particularly drawn to problems where statistical modeling meets real-world constraints—
+					whether that means designing efficient training pipelines, improving model interpretability,
+					or building robust evaluation frameworks.
+				</p>
+			</div>
+
+			<div class="section">
+				<h2>Experience</h2>
+				<ul>
+					<li>
+						<strong>Graduate Research Assistant</strong> — Your Lab (2024 – Present)
+						<br />
+						Working on large-scale model training and distributed optimization strategies.
+					</li>
+					<li>
+						<strong>Software Engineering Intern</strong> — Company Name (Summer 2023)
+						<br />
+						Built internal tools for data validation and model monitoring pipelines.
+					</li>
+					<li>
+						<strong>Open Source Contributor</strong> — Various Projects
+						<br />
+						Regular contributions to tooling around static site generators and CLI utilities.
+					</li>
+				</ul>
+			</div>
+
+			<div class="section">
+				<h2>Contact</h2>
+				<p>
+					I am always open to academic collaborations, research discussions, or opportunities
+					that align with my interests. Reach out through any of the channels below.
+				</p>
+				<div class="contact-grid">
+					<a href="mailto:mingtian07260@gmail.com">
+						<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+							<path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"></path>
+						</svg>
+						Email
+					</a>
+					<a href="https://github.com/Morrow-Yang" target="_blank">
+						<svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor">
+							<path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path>
+						</svg>
+						GitHub
+					</a>
+					<button type="button" id="wechat-btn" aria-label="Show WeChat ID">
+						<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+							<path d="M8.5,14.5c-4.1,0-7.5-3.1-7.5-7S4.4,0.5,8.5,0.5s7.5,3.1,7.5,7S12.6,14.5,8.5,14.5z M16.8,8.1c0.1,0.5,0.2,1,0.2,1.5c0,3.9-3.4,7-7.5,7c-0.4,0-0.8,0-1.1-0.1c-0.9,1.6-2.5,2.8-4.5,3.3c-0.3,0.1-0.6-0.2-0.5-0.5c0.4-1.2,1.3-2.2,2.4-2.8c-2.2-1.1-3.7-3.3-3.7-5.9c0-3.6,3.4-6.5,7.5-6.5S16.8,4.5,16.8,8.1z M22.5,15.5c0-2.9-2.7-5.3-6-5.3c-3.3,0-6,2.4-6,5.3s2.7,5.3,6,5.3c0.9,0,1.7-0.2,2.5-0.5c0.8,0.5,1.4,1.2,1.7,2c0.1,0.3-0.1,0.5-0.4,0.5c-1.4-0.4-2.6-1.3-3.3-2.5c-0.3,0-0.5,0.1-0.8,0.1c-0.2,0-0.4,0-0.6,0c0.1-0.4,0.2-0.7,0.2-1.1C15.8,17.4,15.8,16.5,15.8,15.5c0-3.2,2.8-5.8,6.3-5.8S28.3,12.3,28.3,15.5S25.5,21.3,22.5,21.3z"></path>
+						</svg>
+						WeChat
+					</button>
+				</div>
+			</div>
 		</main>
 		<Footer />
+
+		<div id="toast" class="toast" role="status" aria-live="polite">WeChat ID: kldxtt65</div>
+		<script>
+			(function () {
+				const btn = document.getElementById('wechat-btn');
+				const toast = document.getElementById('toast');
+				let timer = null;
+				if (!btn || !toast) return;
+				btn.addEventListener('click', function () {
+					toast.classList.add('show');
+					if (timer) clearTimeout(timer);
+					timer = setTimeout(function () {
+						toast.classList.remove('show');
+					}, 2500);
+				});
+			})();
+		</script>
 	</body>
 </html>
