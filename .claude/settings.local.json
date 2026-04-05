@@ -12,7 +12,9 @@
       "WebSearch",
       "WebFetch(domain:www.gsm.pku.edu.cn)",
       "WebFetch(domain:www.google.com)",
-      "Bash(ls:*)"
+      "Bash(ls:*)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:geng-haoran.github.io)"
     ]
   }
 }
