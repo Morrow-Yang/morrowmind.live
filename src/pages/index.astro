@@ -237,7 +237,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 					(function () {
 						var photos = ['/生活照.jpg', '/生活照2.jpg', '/生活照3.jpg'];
 						var pick = photos[Math.floor(Math.random() * photos.length)];
-						var img = document.getElementById('profile-photo');
+						var img = document.getElementById('profile-photo') as HTMLImageElement | null;
 						if (img) img.src = pick;
 					})();
 				</script>

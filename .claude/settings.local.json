@@ -19,7 +19,8 @@
       "WebFetch(domain:github.com)",
       "Bash(gh api:*)",
       "WebFetch(domain:roujinn.github.io)",
-      "Bash(do echo:*)"
+      "Bash(do echo:*)",
+      "Bash(python3:*)"
     ]
   }
 }
