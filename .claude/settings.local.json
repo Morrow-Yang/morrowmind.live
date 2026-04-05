@@ -8,7 +8,10 @@
       "Bash(gh run:*)",
       "WebFetch(domain:morrow-yang.github.io)",
       "Bash(curl:*)",
-      "WebFetch(domain:docs.astro.build)"
+      "WebFetch(domain:docs.astro.build)",
+      "WebSearch",
+      "WebFetch(domain:www.gsm.pku.edu.cn)",
+      "WebFetch(domain:www.google.com)"
     ]
   }
 }
