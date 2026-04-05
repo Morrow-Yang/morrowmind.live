@@ -12,14 +12,13 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 		<style>
 			.about-layout {
 				display: flex;
-				gap: 3rem;
-				max-width: 1100px;
-				margin: 0 auto;
-				padding: 2rem 1rem 4rem;
+				gap: 5rem;
+				padding: 2rem 1rem 4rem 8vw;
+				justify-content: flex-start;
 				align-items: flex-start;
 			}
 			.sidebar {
-				flex: 0 0 280px;
+				flex: 0 0 240px;
 				position: sticky;
 				top: 2rem;
 			}
@@ -113,7 +112,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 			}
 
 			.content {
-				flex: 1 1 auto;
+				flex: 0 1 720px;
 				min-width: 0;
 			}
 			.content .section {
@@ -225,6 +224,20 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 						I am currently seeking <strong>internships in strategy, operations, and product-related roles</strong> at web/tech companies,
 						as well as <strong>summer research opportunities</strong> in AI and cognitive science labs.
 					</p>
+				</div>
+
+				<div class="section">
+					<h2>Education</h2>
+					<div class="card">
+						<strong>Peking University, Yuanpei College</strong> — B.S. in Psychology (2024.8 – Present)
+						<br />
+						<span style="color: rgb(var(--gray));">Course track: AI + Psychology</span>
+					</div>
+					<div class="card" style="margin-top: 1rem;">
+						<strong>Yale University</strong> — Summer Session (2025.6 – 2025.8)
+						<br />
+						<span style="color: rgb(var(--gray));">Global academic immersion program</span>
+					</div>
 				</div>
 
 				<div class="section">
