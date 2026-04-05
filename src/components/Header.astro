@@ -5,7 +5,7 @@ import HeaderLink from './HeaderLink.astro';
 
 <header>
 	<nav>
-		<h2><a href="/" class="logo" aria-label={SITE_TITLE}>M</a></h2>
+		<h2><a href="/">Mingtian Yang</a></h2>
 		<div class="internal-links">
 			<HeaderLink href="/">About</HeaderLink>
 			<HeaderLink href="/blog">Blog</HeaderLink>
@@ -44,24 +44,6 @@ import HeaderLink from './HeaderLink.astro';
 	h2 a,
 	h2 a.active {
 		text-decoration: none;
-	}
-	.logo {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 36px;
-		height: 36px;
-		border-radius: 8px;
-		background: rgb(var(--black));
-		color: white;
-		font-weight: 700;
-		font-size: 1.1rem;
-		padding: 0;
-		border-bottom: none;
-		transition: background 0.15s ease;
-	}
-	.logo:hover {
-		background: var(--accent);
 	}
 	nav {
 		display: flex;
