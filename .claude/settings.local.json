@@ -3,7 +3,8 @@
     "allow": [
       "Bash(node:*)",
       "Bash(npx create-astro@latest:*)",
-      "Bash(git:*)"
+      "Bash(git:*)",
+      "Bash(npm run:*)"
     ]
   }
 }
