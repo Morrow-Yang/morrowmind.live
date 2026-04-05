@@ -11,14 +11,15 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 		<style>
 			.about-layout {
-				display: flex;
-				gap: 5rem;
-				padding: 2rem 1rem 4rem 8vw;
-				justify-content: flex-start;
-				align-items: flex-start;
+				display: grid;
+				grid-template-columns: 260px minmax(0, 720px);
+				gap: 4rem;
+				max-width: 1100px;
+				margin: 0 auto;
+				padding: 2rem 1.5rem 4rem;
+				align-items: start;
 			}
 			.sidebar {
-				flex: 0 0 240px;
 				position: sticky;
 				top: 2rem;
 			}
@@ -81,23 +82,13 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				transform: translateY(-1px);
 				box-shadow: 0 2px 8px rgba(var(--black), 6%);
 			}
-			.institution-badge .logo-placeholder {
+			.institution-badge .logo-img {
 				width: 32px;
 				height: 32px;
-				border-radius: 6px;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				font-weight: 700;
-				font-size: 0.7rem;
-				color: white;
+				object-fit: contain;
 				flex-shrink: 0;
-			}
-			.institution-badge .logo-placeholder.pku {
-				background: #94070a;
-			}
-			.institution-badge .logo-placeholder.yale {
-				background: #00356b;
+				border-radius: 4px;
+				background: white;
 			}
 			.institution-badge .info {
 				line-height: 1.3;
@@ -112,7 +103,6 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 			}
 
 			.content {
-				flex: 0 1 720px;
 				min-width: 0;
 			}
 			.content .section {
@@ -135,13 +125,12 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 			}
 			@media (max-width: 900px) {
 				.about-layout {
-					flex-direction: column;
+					grid-template-columns: 1fr;
 					gap: 2rem;
 					padding-top: 1rem;
 				}
 				.sidebar {
 					position: static;
-					flex: 1 1 auto;
 					width: 100%;
 					text-align: center;
 				}
@@ -195,14 +184,14 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 				<div class="institution-badges">
 					<a href="https://yuanpei.pku.edu.cn" target="_blank" class="institution-badge">
-						<div class="logo-placeholder pku">PKU</div>
+						<img src="/pku-logo.svg" class="logo-img" alt="PKU seal" />
 						<div class="info">
 							<strong>Yuanpei College</strong>
 							<span>PKU · B.S. Psychology</span>
 						</div>
 					</a>
 					<a href="https://www.yale.edu" target="_blank" class="institution-badge">
-						<div class="logo-placeholder yale">Yale</div>
+						<img src="/yale-logo.svg" class="logo-img" alt="Yale shield" />
 						<div class="info">
 							<strong>Yale Summer Session</strong>
 							<span>2025</span>
