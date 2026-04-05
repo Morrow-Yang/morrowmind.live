@@ -9,6 +9,9 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 <html lang="en">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<link rel="preload" as="image" href="/生活照.jpg" />
+		<link rel="preload" as="image" href="/生活照2.jpg" />
+		<link rel="preload" as="image" href="/生活照3.jpg" />
 		<style>
 			.about-layout {
 				display: flex;
@@ -32,6 +35,11 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				object-fit: cover;
 				box-shadow: var(--box-shadow);
 				margin: 0 auto 1rem;
+				opacity: 0;
+				transition: opacity 0.4s ease;
+			}
+			.sidebar .profile-photo.show {
+				opacity: 1;
 			}
 			.sidebar h1 {
 				font-size: 1.5rem;
@@ -238,7 +246,12 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 						var photos = ['/生活照.jpg', '/生活照2.jpg', '/生活照3.jpg'];
 						var pick = photos[Math.floor(Math.random() * photos.length)];
 						var img = document.getElementById('profile-photo');
-						if (img) img.src = pick;
+						if (!img) return;
+						img.onload = function () {
+							img.classList.add('show');
+						};
+						img.src = pick;
+						if (img.complete) img.classList.add('show');
 					})();
 				</script>
 				<h1>Mingtian Yang</h1>
