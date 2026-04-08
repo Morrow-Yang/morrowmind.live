@@ -6,6 +6,6 @@ import { defineConfig } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
-	site: 'https://Morrow-Yang.github.io',
+	site: 'https://morrowmind.live',
 	integrations: [mdx(), sitemap()],
 });
