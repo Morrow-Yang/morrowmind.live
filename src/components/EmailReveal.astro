@@ -1,0 +1,124 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+	variant?: 'icon' | 'pill';
+	size?: number;
+}
+
+const { variant = 'icon', size = 22 } = Astro.props;
+---
+
+<span class:list={['email-reveal', `email-reveal--${variant}`]}>
+	<button type="button" class="email-trigger" aria-label="Reveal email address" data-email-trigger>
+		<Icon name="email" size={size} />
+		{variant === 'pill' && <span class="label">Email</span>}
+	</button>
+	<span class="email-popover" data-email-popover hidden>
+		<img src="/email.png" alt="Email address" class="email-image" />
+	</span>
+</span>
+
+<style>
+	.email-reveal {
+		display: inline-block;
+		position: relative;
+	}
+	.email-trigger {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		background: none;
+		border: none;
+		color: inherit;
+		cursor: pointer;
+		font: inherit;
+		padding: 0;
+	}
+	.email-reveal--pill .email-trigger {
+		padding: 0.42rem 0.8rem;
+		border-radius: 999px;
+		border: 1px solid var(--rule);
+		background: var(--paper-soft);
+		color: var(--ink);
+		font-family: 'Newsreader', serif;
+		font-size: 0.88rem;
+		font-style: italic;
+		transition:
+			background 0.18s ease,
+			border-color 0.18s ease,
+			color 0.18s ease;
+	}
+	.email-reveal--pill .email-trigger:hover {
+		background: var(--accent-wash);
+		border-color: var(--accent-soft);
+		color: var(--accent);
+	}
+	.email-popover {
+		position: absolute;
+		bottom: calc(100% + 0.5rem);
+		left: 50%;
+		transform: translateX(-50%);
+		background: #ffffff;
+		border: 1px solid var(--rule);
+		border-radius: 6px;
+		padding: 0.45rem 0.65rem;
+		box-shadow:
+			0 1px 2px rgba(28, 37, 65, 0.08),
+			0 6px 18px rgba(28, 37, 65, 0.1);
+		z-index: 100;
+		white-space: nowrap;
+		animation: email-fade-in 0.18s ease;
+	}
+	.email-popover::after {
+		content: '';
+		position: absolute;
+		top: 100%;
+		left: 50%;
+		transform: translateX(-50%);
+		border: 6px solid transparent;
+		border-top-color: #ffffff;
+	}
+	.email-image {
+		display: block;
+		height: 26px;
+		width: auto;
+	}
+	@keyframes email-fade-in {
+		from {
+			opacity: 0;
+			transform: translateX(-50%) translateY(4px);
+		}
+		to {
+			opacity: 1;
+			transform: translateX(-50%) translateY(0);
+		}
+	}
+</style>
+
+<script>
+	document.querySelectorAll<HTMLElement>('[data-email-trigger]').forEach((btn) => {
+		btn.addEventListener('click', (e) => {
+			e.stopPropagation();
+			const wrapper = btn.closest('.email-reveal');
+			const popover = wrapper?.querySelector('[data-email-popover]');
+			if (!popover) return;
+			const isHidden = popover.hasAttribute('hidden');
+			// Close all other open popovers first
+			document.querySelectorAll('[data-email-popover]').forEach((p) => {
+				if (p !== popover) p.setAttribute('hidden', '');
+			});
+			if (isHidden) popover.removeAttribute('hidden');
+			else popover.setAttribute('hidden', '');
+		});
+	});
+	document.addEventListener('click', (e) => {
+		const target = e.target as HTMLElement;
+		document.querySelectorAll<HTMLElement>('[data-email-popover]').forEach((pop) => {
+			const wrapper = pop.closest('.email-reveal');
+			if (wrapper && !wrapper.contains(target)) {
+				pop.setAttribute('hidden', '');
+			}
+		});
+	});
+</script>

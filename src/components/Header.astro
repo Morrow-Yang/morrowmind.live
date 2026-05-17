@@ -1,4 +1,5 @@
 ---
+import EmailReveal from './EmailReveal.astro';
 import HeaderLink from './HeaderLink.astro';
 import Icon from './Icon.astro';
 ---
@@ -14,10 +15,7 @@ import Icon from './Icon.astro';
 			<HeaderLink href="/blog">Writing</HeaderLink>
 		</div>
 		<div class="social-links">
-			<a href="mailto:mingtian07260@gmail.com" title="Email">
-				<span class="sr-only">Send email</span>
-				<Icon name="email" size={22} />
-			</a>
+			<EmailReveal variant="icon" size={22} />
 			<a href="https://github.com/Morrow-Yang" target="_blank" title="GitHub">
 				<span class="sr-only">Go to my GitHub</span>
 				<Icon name="github" size={22} />

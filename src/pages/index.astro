@@ -1,5 +1,6 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
+import EmailReveal from '../components/EmailReveal.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import Icon from '../components/Icon.astro';
@@ -377,10 +378,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				<p class="tagline">Psychology · AI · Investment — interdisciplinary explorer</p>
 
 				<div class="contact-mini">
-					<a href="mailto:mingtian07260@gmail.com" title="Email">
-						<Icon name="email" size={15} />
-						Email
-					</a>
+					<EmailReveal variant="pill" size={15} />
 					<a href="https://github.com/Morrow-Yang" target="_blank" title="GitHub">
 						<Icon name="github" size={15} />
 						GitHub
