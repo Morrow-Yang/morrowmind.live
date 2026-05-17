@@ -77,15 +77,15 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				font-size: 0.95rem;
 				font-style: italic;
 				color: var(--ink-soft);
-				margin-bottom: 1.4rem;
-				line-height: 1.5;
+				margin-bottom: 1rem;
+				line-height: 1.45;
 			}
 			.sidebar .contact-mini {
 				display: flex;
 				flex-wrap: wrap;
 				justify-content: center;
-				gap: 0.45rem;
-				margin-bottom: 1.6rem;
+				gap: 0.4rem;
+				margin-bottom: 1.1rem;
 			}
 			.sidebar .contact-mini a,
 			.sidebar .contact-mini button {
@@ -114,14 +114,14 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 			.institution-badge {
 				display: flex;
 				align-items: center;
-				gap: 0.75rem;
-				padding: 0.7rem 0.9rem;
+				gap: 0.65rem;
+				padding: 0.5rem 0.75rem;
 				border-radius: 6px;
 				background: var(--paper-soft);
 				border: 1px solid var(--rule);
 				text-decoration: none;
 				color: var(--ink);
-				margin-bottom: 0.6rem;
+				margin-bottom: 0.4rem;
 				transition: transform 0.18s ease, border-color 0.18s ease;
 			}
 			.institution-badge:hover {
@@ -129,25 +129,25 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				border-color: var(--accent-soft);
 			}
 			.institution-badge .logo-img {
-				width: 32px;
-				height: 32px;
+				width: 26px;
+				height: 26px;
 				object-fit: contain;
 				flex-shrink: 0;
 				border-radius: 3px;
 				background: var(--paper);
 			}
 			.institution-badge .info {
-				line-height: 1.35;
+				line-height: 1.3;
 				text-align: left;
 			}
 			.institution-badge .info strong {
-				font-size: 0.92rem;
+				font-size: 0.86rem;
 				display: block;
 				font-weight: 600;
 				color: var(--ink);
 			}
 			.institution-badge .info span {
-				font-size: 0.78rem;
+				font-size: 0.74rem;
 				font-style: italic;
 				color: var(--ink-mute);
 			}
@@ -298,16 +298,28 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 					top: 2rem;
 					text-align: left;
 					width: auto;
+					max-height: calc(100vh - 3rem);
+					overflow-y: auto;
+					scrollbar-width: thin;
+					scrollbar-color: var(--rule) transparent;
+					padding-right: 0.4rem;
+				}
+				.sidebar::-webkit-scrollbar {
+					width: 6px;
+				}
+				.sidebar::-webkit-scrollbar-thumb {
+					background-color: var(--rule);
+					border-radius: 3px;
 				}
 				.profile-frame {
-					margin: 0 0 1.4rem 0;
+					margin: 0 0 1.1rem 0;
 				}
 				.sidebar .profile-photo {
-					width: 200px;
-					height: 200px;
+					width: 168px;
+					height: 168px;
 				}
 				.sidebar h1 {
-					font-size: 2rem;
+					font-size: 1.85rem;
 					text-align: left;
 				}
 				.sidebar h1::after {
@@ -384,24 +396,21 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 						<img src="/pku-logo.svg" class="logo-img" alt="PKU seal" />
 						<div class="info">
 							<strong>Peking University</strong>
-							<span>2024.8 – Present</span><br />
-							<span>B.S. in Psychology</span>
+							<span>2024.8 – Present</span>
 						</div>
 					</a>
 					<a href="https://www.yale.edu" target="_blank" class="institution-badge">
 						<img src="/yale-logo.svg" class="logo-img" alt="Yale shield" />
 						<div class="info">
 							<strong>Yale University</strong>
-							<span>2025.6 – 2025.8</span><br />
-							<span>Summer Session</span>
+							<span>2025.6 – 2025.8</span>
 						</div>
 					</a>
 					<a href="https://www.ntu.edu.tw" target="_blank" class="institution-badge">
 						<img src="/ntu-logo.png" class="logo-img" alt="NTU seal" />
 						<div class="info">
 							<strong>National Taiwan University</strong>
-							<span>2026.9 – 2026.12 · <em>upcoming</em></span><br />
-							<span>Visiting Student, Psychology</span>
+							<span>2026.9 – 2026.12 · <em>upcoming</em></span>
 						</div>
 					</a>
 				</div>
