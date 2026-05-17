@@ -11,78 +11,163 @@ const allPosts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 const posts = allPosts.filter((post) => !post.data.hidden);
+const [featured, ...rest] = posts;
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead title={`Writing — ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
 		<style>
 			main {
-				width: 960px;
+				width: 920px;
+				max-width: calc(100% - 2em);
+				margin: 0 auto;
+				padding: 2.5em 1em 1em;
 			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
+			.page-header {
+				margin-bottom: 3rem;
+				text-align: left;
+			}
+			.page-header .eyebrow {
+				font-style: italic;
+				color: var(--ink-mute);
+				font-size: 0.92rem;
+				letter-spacing: 0.04em;
+				margin-bottom: 0.4em;
+			}
+			.page-header h1 {
+				font-family: "Newsreader", serif;
+				font-weight: 600;
+				font-size: 2.6rem;
+				margin: 0 0 0.4em;
+				letter-spacing: -0.015em;
+			}
+			.page-header h1 .accent {
+				color: var(--accent);
+				font-style: italic;
+				font-weight: 500;
+			}
+			.page-header .lede {
+				font-size: 1.05rem;
+				font-style: italic;
+				color: var(--ink-soft);
+				max-width: 620px;
+				line-height: 1.6;
+			}
+
+			.featured {
+				display: grid;
+				grid-template-columns: 1.1fr 1fr;
+				gap: 2.2rem;
+				align-items: center;
+				padding: 2rem 0;
+				margin-bottom: 2rem;
+				border-top: 1px dashed var(--rule);
+				border-bottom: 1px dashed var(--rule);
+			}
+			.featured a {
+				display: contents;
+				text-decoration: none;
+				color: inherit;
+			}
+			.featured-img {
+				display: block;
+				border-radius: 4px;
+				border: 1px solid var(--rule);
+				filter: sepia(0.05);
+				transition: filter 0.2s ease, transform 0.2s ease;
+			}
+			.featured a:hover .featured-img {
+				filter: sepia(0);
+				transform: translateY(-2px);
+			}
+			.featured-meta .eyebrow {
+				font-style: italic;
+				color: var(--accent);
+				font-size: 0.85rem;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				margin-bottom: 0.6em;
+			}
+			.featured-meta h2 {
+				font-family: "Newsreader", serif;
+				font-weight: 600;
+				font-size: 2rem;
+				margin: 0 0 0.5em;
+				line-height: 1.2;
+				color: var(--ink);
+				letter-spacing: -0.015em;
+				transition: color 0.18s ease;
+			}
+			.featured a:hover h2 {
+				color: var(--accent);
+			}
+			.featured-meta .date {
+				font-style: italic;
+				color: var(--ink-mute);
+				font-size: 0.95rem;
+			}
+
+			ul.entries {
+				display: grid;
+				grid-template-columns: repeat(2, 1fr);
+				gap: 2rem 2rem;
+				list-style: none;
 				margin: 0;
 				padding: 0;
 			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
-				text-align: center;
-			}
-			ul li:first-child img {
-				width: 100%;
-			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
-			}
-			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
-			}
-			ul li a {
+			ul.entries li a {
 				display: block;
+				text-decoration: none;
+				color: inherit;
 			}
-			.title {
+			ul.entries img {
+				width: 100%;
+				border-radius: 4px;
+				border: 1px solid var(--rule);
+				margin-bottom: 0.8em;
+				filter: sepia(0.05);
+				transition: filter 0.2s ease, transform 0.2s ease;
+			}
+			ul.entries a:hover img {
+				filter: sepia(0);
+				transform: translateY(-2px);
+			}
+			ul.entries h3 {
+				font-family: "Newsreader", serif;
+				font-weight: 600;
+				font-size: 1.35rem;
+				margin: 0 0 0.3em;
+				color: var(--ink);
+				letter-spacing: -0.01em;
+				line-height: 1.25;
+				transition: color 0.18s ease;
+			}
+			ul.entries a:hover h3 {
+				color: var(--accent);
+			}
+			ul.entries .date {
+				font-style: italic;
+				color: var(--ink-mute);
+				font-size: 0.92rem;
 				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
 			}
-			.date {
-				margin: 0;
-				color: rgb(var(--gray));
-			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
-			}
-			ul a:hover img {
-				box-shadow: var(--box-shadow);
-			}
+
 			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
+				.featured {
+					grid-template-columns: 1fr;
+					gap: 1rem;
 				}
-				ul li {
-					width: 100%;
-					text-align: center;
+				.featured-meta h2 {
+					font-size: 1.55rem;
 				}
-				ul li:first-child {
-					margin-bottom: 0;
+				ul.entries {
+					grid-template-columns: 1fr;
+					gap: 2rem;
 				}
-				ul li:first-child .title {
-					font-size: 1.563em;
+				.page-header h1 {
+					font-size: 2rem;
 				}
 			}
 		</style>
@@ -90,16 +175,50 @@ const posts = allPosts.filter((post) => !post.data.hidden);
 	<body>
 		<Header />
 		<main>
+			<header class="page-header">
+				<p class="eyebrow">— writing &amp; notes</p>
+				<h1>Things <span class="accent">I've been</span> thinking about.</h1>
+				<p class="lede">
+					Field notes from the intersection of psychology, AI, and everyday curiosity. Mostly in
+					English, occasionally in Chinese.
+				</p>
+			</header>
+
+			{
+				featured && (
+					<section class="featured">
+						<a href={`/blog/${featured.id}/`}>
+							{featured.data.heroImage && (
+								<Image
+									class="featured-img"
+									width={720}
+									height={360}
+									src={featured.data.heroImage}
+									alt=""
+								/>
+							)}
+							<div class="featured-meta">
+								<p class="eyebrow">✦ Latest</p>
+								<h2>{featured.data.title}</h2>
+								<p class="date">
+									<FormattedDate date={featured.data.pubDate} />
+								</p>
+							</div>
+						</a>
+					</section>
+				)
+			}
+
 			<section>
-				<ul>
+				<ul class="entries">
 					{
-						posts.map((post) => (
+						rest.map((post) => (
 							<li>
 								<a href={`/blog/${post.id}/`}>
 									{post.data.heroImage && (
 										<Image width={720} height={360} src={post.data.heroImage} alt="" />
 									)}
-									<h4 class="title">{post.data.title}</h4>
+									<h3>{post.data.title}</h3>
 									<p class="date">
 										<FormattedDate date={post.data.pubDate} />
 									</p>

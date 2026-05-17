@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <filter id="grain-welcome" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 0.42  0 0 0 0 0.32  0 0 0 0 0.12  0 0 0 0.07 0"/>
+    </filter>
+  </defs>
+
+  <!-- Paper -->
+  <rect width="1200" height="600" fill="#f4ecd8"/>
+  <rect width="1200" height="600" filter="url(#grain-welcome)" opacity="0.7"/>
+
+  <!-- Scattered ✦ ornaments -->
+  <g fill="#8b4513">
+    <g transform="translate(140 110) scale(2.2)">
+      <path d="M14 0 L18 11 L29 14 L18 17 L14 28 L10 17 L-1 14 L10 11 Z"/>
+    </g>
+    <g transform="translate(1010 470) scale(1.8)" opacity="0.7">
+      <path d="M14 0 L18 11 L29 14 L18 17 L14 28 L10 17 L-1 14 L10 11 Z"/>
+    </g>
+    <g transform="translate(960 120) scale(1.2)" opacity="0.55">
+      <path d="M14 0 L18 11 L29 14 L18 17 L14 28 L10 17 L-1 14 L10 11 Z"/>
+    </g>
+    <g transform="translate(180 470) scale(1.0)" opacity="0.5">
+      <path d="M14 0 L18 11 L29 14 L18 17 L14 28 L10 17 L-1 14 L10 11 Z"/>
+    </g>
+    <g transform="translate(840 380) scale(0.8)" opacity="0.4">
+      <path d="M14 0 L18 11 L29 14 L18 17 L14 28 L10 17 L-1 14 L10 11 Z"/>
+    </g>
+  </g>
+
+  <!-- Eyebrow -->
+  <g transform="translate(600 220)">
+    <line x1="-220" y1="0" x2="-180" y2="0" stroke="#8b4513" stroke-width="2"/>
+    <text x="-160" y="6" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-style="italic" fill="#6c7488">a quiet corner of the internet</text>
+    <line x1="200" y1="0" x2="240" y2="0" stroke="#8b4513" stroke-width="2"/>
+  </g>
+
+  <!-- Main title -->
+  <text x="600" y="370" font-family="Georgia, 'Times New Roman', serif" font-size="140" font-weight="500" font-style="italic" fill="#1c2541" text-anchor="middle" letter-spacing="-2">Welcome.</text>
+
+  <!-- Wavy underline beneath "Welcome." (centered) -->
+  <g transform="translate(460 395)">
+    <path d="M0 6 Q 35 -3 70 6 T 140 6 T 210 6 T 280 6"
+          stroke="#8b4513" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- Subtitle -->
+  <text x="600" y="465" font-family="Georgia, serif" font-size="26" font-style="italic" fill="#6c7488" text-anchor="middle">— please, make yourself at home —</text>
+</svg>

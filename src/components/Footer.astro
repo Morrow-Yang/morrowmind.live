@@ -1,45 +1,66 @@
 ---
+import Icon from './Icon.astro';
 const today = new Date();
 ---
 
 <footer>
-	&copy; {today.getFullYear()} Mingtian Yang. All rights reserved.
+	<div class="ornament" aria-hidden="true">✦  ❦  ✦</div>
+	<p class="line">
+		Written and maintained by <em>Mingtian Yang</em>, since {today.getFullYear()}.
+	</p>
+	<p class="line whisper">Built quietly in Beijing.</p>
 	<div class="social-links">
 		<a href="mailto:mingtian07260@gmail.com" title="Email">
 			<span class="sr-only">Send email</span>
-			<svg viewBox="0 0 24 24" aria-hidden="true" width="28" height="28" fill="currentColor">
-				<path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
-			</svg>
+			<Icon name="email" size={22} />
 		</a>
 		<a href="https://github.com/Morrow-Yang" target="_blank" title="GitHub">
 			<span class="sr-only">Go to my GitHub</span>
-			<svg viewBox="0 0 16 16" aria-hidden="true" width="32" height="32" astro-icon="social/github"
-				><path
-					fill="currentColor"
-					d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"
-				></path></svg
-			>
+			<Icon name="github" size={22} />
 		</a>
 	</div>
 </footer>
 <style>
 	footer {
-		padding: 2em 1em 6em 1em;
-		background: linear-gradient(var(--gray-gradient)) no-repeat;
-		color: rgb(var(--gray));
+		padding: 3em 1em 4em;
+		margin-top: 4em;
+		border-top: 1px dashed var(--rule);
+		color: var(--ink-soft);
 		text-align: center;
+		background: transparent;
+	}
+	.ornament {
+		color: var(--accent);
+		letter-spacing: 0.5em;
+		font-size: 0.85rem;
+		margin-bottom: 1.4em;
+	}
+	.line {
+		margin: 0.2em 0;
+		font-size: 0.95rem;
+	}
+	.line em {
+		font-style: italic;
+		color: var(--ink);
+	}
+	.whisper {
+		font-style: italic;
+		color: var(--ink-mute);
+		font-size: 0.88rem;
 	}
 	.social-links {
 		display: flex;
 		justify-content: center;
 		gap: 1em;
-		margin-top: 1em;
+		margin-top: 1.4em;
 	}
 	.social-links a {
 		text-decoration: none;
-		color: rgb(var(--gray));
+		color: var(--ink-soft);
+		transition: color 0.15s ease, transform 0.15s ease;
 	}
 	.social-links a:hover {
-		color: rgb(var(--gray-dark));
+		color: var(--accent);
+		transform: translateY(-1px);
 	}
 </style>
