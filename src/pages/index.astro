@@ -111,6 +111,16 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				border-color: var(--accent-soft);
 				color: var(--accent);
 			}
+			.sidebar .contact-mini .pill-note {
+				font-style: normal;
+				font-size: 0.78em;
+				color: var(--ink-mute);
+				margin-left: 0.05em;
+				letter-spacing: 0.02em;
+			}
+			.sidebar .contact-mini a:hover .pill-note {
+				color: var(--accent-soft);
+			}
 
 			.institution-badge {
 				display: flex;
@@ -391,10 +401,11 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 						href="https://pkuhub.cn/user/322"
 						target="_blank"
 						rel="noopener noreferrer"
-						title="PKU Hub profile"
+						title="PKU Hub profile · requires PKU login"
 					>
 						<Icon name="book" size={15} />
 						PKU Hub
+						<span class="pill-note">· PKU only</span>
 					</a>
 					<button type="button" id="wechat-btn" aria-label="Show WeChat ID">
 						<Icon name="wechat" size={15} />
