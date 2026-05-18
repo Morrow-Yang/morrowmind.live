@@ -56,16 +56,16 @@ const { variant = 'icon', size = 22 } = Astro.props;
 	}
 	.email-popover {
 		position: absolute;
-		bottom: calc(100% + 0.5rem);
+		bottom: calc(100% + 0.55rem);
 		left: 50%;
 		transform: translateX(-50%);
 		background: #ffffff;
 		border: 1px solid var(--rule);
-		border-radius: 6px;
-		padding: 0.45rem 0.65rem;
+		border-radius: 8px;
+		padding: 0.8rem 1.1rem;
 		box-shadow:
-			0 1px 2px rgba(28, 37, 65, 0.08),
-			0 6px 18px rgba(28, 37, 65, 0.1);
+			0 2px 4px rgba(28, 37, 65, 0.08),
+			0 12px 28px rgba(28, 37, 65, 0.14);
 		z-index: 100;
 		white-space: nowrap;
 		animation: email-fade-in 0.18s ease;
@@ -76,12 +76,12 @@ const { variant = 'icon', size = 22 } = Astro.props;
 		top: 100%;
 		left: 50%;
 		transform: translateX(-50%);
-		border: 6px solid transparent;
+		border: 7px solid transparent;
 		border-top-color: #ffffff;
 	}
 	.email-image {
 		display: block;
-		height: 26px;
+		height: 68px;
 		width: auto;
 	}
 	@keyframes email-fade-in {
