@@ -14,9 +14,19 @@ const { variant = 'icon', size = 22 } = Astro.props;
 		<Icon name="email" size={size} />
 		{variant === 'pill' && <span class="label">Email</span>}
 	</button>
-	<span class="email-popover" data-email-popover hidden>
-		<img src="/email.png" alt="Email address" class="email-image" />
-	</span>
+	<div
+		class="email-overlay"
+		data-email-overlay
+		role="dialog"
+		aria-modal="true"
+		aria-label="Email address"
+		hidden
+	>
+		<div class="email-card">
+			<img src="/email.png" alt="Email address" class="email-image" />
+			<p class="email-hint">— click anywhere to dismiss —</p>
+		</div>
+	</div>
 </span>
 
 <style>
@@ -54,71 +64,110 @@ const { variant = 'icon', size = 22 } = Astro.props;
 		border-color: var(--accent-soft);
 		color: var(--accent);
 	}
-	.email-popover {
-		position: absolute;
-		bottom: calc(100% + 0.55rem);
-		left: 50%;
-		transform: translateX(-50%);
+
+	/* Full-screen overlay */
+	.email-overlay {
+		position: fixed;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: rgba(28, 37, 65, 0.45);
+		backdrop-filter: blur(4px);
+		-webkit-backdrop-filter: blur(4px);
+		z-index: 1000;
+		cursor: pointer;
+		padding: 1.5rem;
+		animation: email-overlay-fade 0.18s ease;
+	}
+	.email-card {
 		background: #ffffff;
 		border: 1px solid var(--rule);
-		border-radius: 8px;
-		padding: 0.8rem 1.1rem;
+		border-radius: 14px;
+		padding: 2.2rem 2.6rem 1.4rem;
 		box-shadow:
-			0 2px 4px rgba(28, 37, 65, 0.08),
-			0 12px 28px rgba(28, 37, 65, 0.14);
-		z-index: 100;
-		white-space: nowrap;
-		animation: email-fade-in 0.18s ease;
-	}
-	.email-popover::after {
-		content: '';
-		position: absolute;
-		top: 100%;
-		left: 50%;
-		transform: translateX(-50%);
-		border: 7px solid transparent;
-		border-top-color: #ffffff;
+			0 30px 60px rgba(28, 37, 65, 0.28),
+			0 10px 24px rgba(28, 37, 65, 0.18);
+		text-align: center;
+		max-width: 100%;
+		animation: email-card-zoom 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 	}
 	.email-image {
 		display: block;
-		height: 68px;
+		height: 130px;
 		width: auto;
+		max-width: 100%;
+		margin: 0 auto;
 	}
-	@keyframes email-fade-in {
+	.email-hint {
+		margin: 1rem 0 0;
+		font-family: 'Newsreader', serif;
+		font-size: 0.82rem;
+		font-style: italic;
+		color: var(--ink-mute);
+		letter-spacing: 0.02em;
+	}
+
+	@keyframes email-overlay-fade {
 		from {
 			opacity: 0;
-			transform: translateX(-50%) translateY(4px);
 		}
 		to {
 			opacity: 1;
-			transform: translateX(-50%) translateY(0);
+		}
+	}
+	@keyframes email-card-zoom {
+		from {
+			opacity: 0;
+			transform: scale(0.94);
+		}
+		to {
+			opacity: 1;
+			transform: scale(1);
+		}
+	}
+
+	@media (max-width: 480px) {
+		.email-card {
+			padding: 1.5rem 1.6rem 1rem;
+		}
+		.email-image {
+			height: 80px;
 		}
 	}
 </style>
 
 <script>
+	function closeAllEmailOverlays() {
+		document.querySelectorAll('[data-email-overlay]').forEach((overlay) => {
+			overlay.setAttribute('hidden', '');
+		});
+		document.body.style.removeProperty('overflow');
+	}
+
 	document.querySelectorAll<HTMLElement>('[data-email-trigger]').forEach((btn) => {
 		btn.addEventListener('click', (e) => {
 			e.stopPropagation();
 			const wrapper = btn.closest('.email-reveal');
-			const popover = wrapper?.querySelector('[data-email-popover]');
-			if (!popover) return;
-			const isHidden = popover.hasAttribute('hidden');
-			// Close all other open popovers first
-			document.querySelectorAll('[data-email-popover]').forEach((p) => {
-				if (p !== popover) p.setAttribute('hidden', '');
-			});
-			if (isHidden) popover.removeAttribute('hidden');
-			else popover.setAttribute('hidden', '');
+			const overlay = wrapper?.querySelector('[data-email-overlay]');
+			if (!overlay) return;
+			closeAllEmailOverlays();
+			overlay.removeAttribute('hidden');
+			document.body.style.overflow = 'hidden';
 		});
 	});
-	document.addEventListener('click', (e) => {
-		const target = e.target as HTMLElement;
-		document.querySelectorAll<HTMLElement>('[data-email-popover]').forEach((pop) => {
-			const wrapper = pop.closest('.email-reveal');
-			if (wrapper && !wrapper.contains(target)) {
-				pop.setAttribute('hidden', '');
-			}
+
+	// Click anywhere on the overlay (including the card) closes it.
+	document.querySelectorAll<HTMLElement>('[data-email-overlay]').forEach((overlay) => {
+		overlay.addEventListener('click', () => {
+			closeAllEmailOverlays();
 		});
+	});
+
+	// Esc key dismisses.
+	document.addEventListener('keydown', (e) => {
+		if (e.key === 'Escape') {
+			closeAllEmailOverlays();
+		}
 	});
 </script>
