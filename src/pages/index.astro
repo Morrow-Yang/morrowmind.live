@@ -111,15 +111,18 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				border-color: var(--accent-soft);
 				color: var(--accent);
 			}
-			.sidebar .contact-mini .pill-note {
-				font-style: normal;
-				font-size: 0.78em;
+			.contact-footnote {
+				margin: -0.7rem 0 1.6rem;
+				font-family: 'Newsreader', serif;
+				font-size: 0.78rem;
+				font-style: italic;
 				color: var(--ink-mute);
-				margin-left: 0.05em;
-				letter-spacing: 0.02em;
+				line-height: 1.45;
+				/* inherits text-align from .sidebar — center on mobile, left on desktop */
 			}
-			.sidebar .contact-mini a:hover .pill-note {
-				color: var(--accent-soft);
+			.contact-footnote em {
+				font-style: italic;
+				color: var(--ink-soft);
 			}
 
 			.institution-badge {
@@ -405,13 +408,15 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 					>
 						<Icon name="book" size={15} />
 						Plib
-						<span class="pill-note">· PKU only</span>
 					</a>
 					<button type="button" id="wechat-btn" aria-label="Show WeChat ID">
 						<Icon name="wechat" size={15} />
 						WeChat
 					</button>
 				</div>
+				<p class="contact-footnote">
+					— <em>Plib</em> resources are accessible to the PKU community only.
+				</p>
 
 				<div class="institution-badges">
 					<a href="https://pku.edu.cn" target="_blank" class="institution-badge">
