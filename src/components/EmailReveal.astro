@@ -45,6 +45,19 @@ const { variant = 'icon', size = 22 } = Astro.props;
 		font: inherit;
 		padding: 0;
 	}
+	/* Icon variant should match sibling social-link <a> elements
+	   (padded click target, ink-soft color, lift-on-hover). */
+	.email-reveal--icon .email-trigger {
+		padding: 0.5em 0.2em;
+		color: var(--ink-soft);
+		transition:
+			color 0.15s ease,
+			transform 0.15s ease;
+	}
+	.email-reveal--icon .email-trigger:hover {
+		color: var(--accent);
+		transform: translateY(-1px);
+	}
 	.email-reveal--pill .email-trigger {
 		padding: 0.42rem 0.8rem;
 		border-radius: 999px;
