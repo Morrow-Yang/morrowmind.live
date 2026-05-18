@@ -66,6 +66,9 @@ const { variant = 'icon', size = 22 } = Astro.props;
 	}
 
 	/* Full-screen overlay */
+	.email-overlay[hidden] {
+		display: none;
+	}
 	.email-overlay {
 		position: fixed;
 		inset: 0;
