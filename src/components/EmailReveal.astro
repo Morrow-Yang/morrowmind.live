@@ -162,21 +162,24 @@ const { variant = 'icon', size = 22 } = Astro.props;
 	}
 
 	document.querySelectorAll<HTMLElement>('[data-email-trigger]').forEach((btn) => {
-		btn.addEventListener('click', (e) => {
-			e.stopPropagation();
-			const wrapper = btn.closest('.email-reveal');
-			const overlay = wrapper?.querySelector('[data-email-overlay]');
-			if (!overlay) return;
-			closeAllEmailOverlays();
-			overlay.removeAttribute('hidden');
-			document.body.style.overflow = 'hidden';
-		});
-	});
+		// Capture the overlay reference at init time (before any DOM moves).
+		const wrapper = btn.closest('.email-reveal');
+		const overlay = wrapper?.querySelector<HTMLElement>('[data-email-overlay]');
+		if (!overlay) return;
 
-	// Click anywhere on the overlay (including the card) closes it.
-	document.querySelectorAll<HTMLElement>('[data-email-overlay]').forEach((overlay) => {
+		// Attach click-to-dismiss on the overlay once.
 		overlay.addEventListener('click', () => {
 			closeAllEmailOverlays();
+		});
+
+		btn.addEventListener('click', (e) => {
+			e.stopPropagation();
+			closeAllEmailOverlays();
+			// Portal: move overlay to <body> so it escapes any
+			// stacking context created by position: sticky ancestors.
+			document.body.appendChild(overlay);
+			overlay.removeAttribute('hidden');
+			document.body.style.overflow = 'hidden';
 		});
 	});
 
