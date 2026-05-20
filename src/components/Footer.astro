@@ -6,10 +6,7 @@ const today = new Date();
 
 <footer>
 	<div class="ornament" aria-hidden="true">✦  ❦  ✦</div>
-	<p class="line">
-		Written and maintained by <em>Mingtian Yang</em>, since {today.getFullYear()}.
-	</p>
-	<p class="line whisper">Built quietly in Beijing.</p>
+	<p class="copyright">&copy; {today.getFullYear()} Mingtian Yang</p>
 	<div class="social-links">
 		<EmailReveal variant="icon" size={22} />
 		<a href="https://github.com/Morrow-Yang" target="_blank" title="GitHub">
@@ -31,30 +28,26 @@ const today = new Date();
 		color: var(--accent);
 		letter-spacing: 0.5em;
 		font-size: 0.85rem;
-		margin-bottom: 1.4em;
+		margin-bottom: 1em;
 	}
-	.line {
-		margin: 0.2em 0;
-		font-size: 0.95rem;
-	}
-	.line em {
-		font-style: italic;
-		color: var(--ink);
-	}
-	.whisper {
+	.copyright {
+		margin: 0;
+		font-size: 0.92rem;
 		font-style: italic;
 		color: var(--ink-mute);
-		font-size: 0.88rem;
 	}
 	.social-links {
 		display: flex;
 		justify-content: center;
+		align-items: center;
 		gap: 1em;
-		margin-top: 1.4em;
+		margin-top: 1.2em;
 	}
 	.social-links a {
+		display: inline-flex;
 		text-decoration: none;
 		color: var(--ink-soft);
+		padding: 0.5em 0.2em;
 		transition: color 0.15s ease, transform 0.15s ease;
 	}
 	.social-links a:hover {
