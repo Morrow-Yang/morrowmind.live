@@ -409,10 +409,6 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 						<Icon name="book" size={15} />
 						Plib
 					</a>
-					<button type="button" id="wechat-btn" aria-label="Show WeChat ID">
-						<Icon name="wechat" size={15} />
-						WeChat
-					</button>
 				</div>
 				<p class="contact-footnote">
 					— <em>Plib</em> resources are accessible to the PKU community only.
@@ -591,22 +587,6 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 		</main>
 		<Footer />
 
-		<div id="toast" class="toast" role="status" aria-live="polite">WeChat ID: kldxtt65</div>
-		<script>
-			(function () {
-				const btn = document.getElementById('wechat-btn');
-				const toast = document.getElementById('toast');
-				let timer: ReturnType<typeof setTimeout> | null = null;
-				if (!btn || !toast) return;
-				btn.addEventListener('click', function () {
-					toast.classList.add('show');
-					if (timer !== null) clearTimeout(timer);
-					timer = setTimeout(function () {
-						toast.classList.remove('show');
-					}, 2500);
-				});
-			})();
-		</script>
 		<script>
 			// Live GitHub star count for any element with data-gh-repo.
 			(function () {
