@@ -19,197 +19,152 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				width: auto;
 				max-width: 720px;
 				margin: 0 auto;
-				padding: 2rem 1rem 3rem;
-				align-items: center;
+				padding: 2.5rem 1rem 3rem;
+				align-items: stretch;
 			}
 
 			/* --- Sidebar --- */
 			.sidebar {
 				position: static;
-				text-align: center;
+				text-align: left;
 				width: 100%;
 			}
 			.profile-frame {
 				position: relative;
-				display: inline-block;
-				margin: 0 auto 1.2rem;
-			}
-			.profile-frame::before {
-				content: "";
-				position: absolute;
-				inset: -8px;
-				border: 1px dashed var(--accent-soft);
-				border-radius: 50%;
-				opacity: 0.6;
+				display: block;
+				margin: 0 0 1.4rem;
+				width: 140px;
+				height: 140px;
 			}
 			.sidebar .profile-photo {
-				width: 150px;
-				height: 150px;
+				width: 140px;
+				height: 140px;
 				border-radius: 50%;
 				object-fit: cover;
 				display: block;
-				filter: sepia(0.12) saturate(0.95);
-				box-shadow: 0 6px 24px rgba(28, 37, 65, 0.12);
+				filter: grayscale(0.1);
 				opacity: 0;
-				transition: opacity 0.5s ease;
+				transition: opacity 0.5s ease, filter 0.4s ease;
+			}
+			.sidebar .profile-photo:hover {
+				filter: grayscale(0);
 			}
 			.sidebar .profile-photo.is-loaded {
 				opacity: 1;
 			}
 			.sidebar h1 {
-				font-family: "Newsreader", serif;
-				font-weight: 600;
-				font-size: 1.7rem;
-				margin-bottom: 0.15rem;
-				letter-spacing: -0.01em;
+				font-family: var(--font-sans);
+				font-weight: 700;
+				font-size: 1.5rem;
+				margin: 0 0 0.25rem;
+				letter-spacing: -0.02em;
 				color: var(--ink);
-			}
-			.sidebar h1::after {
-				content: "";
-				display: block;
-				width: 2.2rem;
-				height: 5px;
-				margin: 0.4rem auto 0;
-				background-image: var(--wave-underline);
-				background-repeat: repeat-x;
-				background-size: 26px 5px;
+				line-height: 1.15;
 			}
 			.sidebar .tagline {
-				font-size: 0.95rem;
-				font-style: italic;
-				color: var(--ink-soft);
-				margin-bottom: 1rem;
-				line-height: 1.45;
+				font-size: 0.82rem;
+				color: var(--ink-mute);
+				margin: 0 0 1.4rem;
+				line-height: 1.5;
+				text-transform: uppercase;
+				letter-spacing: 0.08em;
+				font-weight: 500;
 			}
+
+			.side-label {
+				font-size: 0.7rem;
+				font-weight: 600;
+				text-transform: uppercase;
+				letter-spacing: 0.14em;
+				color: var(--ink-mute);
+				margin: 1.6rem 0 0.6rem;
+				padding-bottom: 0.4rem;
+				border-bottom: 1px solid var(--rule);
+			}
+			.side-label:first-of-type {
+				margin-top: 0;
+			}
+
 			.sidebar .contact-mini {
 				display: flex;
 				flex-wrap: wrap;
-				justify-content: center;
 				gap: 0.4rem;
-				margin-bottom: 1.1rem;
 			}
 			.sidebar .contact-mini a,
 			.sidebar .contact-mini button {
 				display: inline-flex;
 				align-items: center;
 				gap: 0.4rem;
-				padding: 0.42rem 0.8rem;
-				border-radius: 999px;
+				padding: 0.4rem 0.7rem;
+				border-radius: 0;
 				border: 1px solid var(--rule);
-				background: var(--paper-soft);
+				background: var(--bg);
 				color: var(--ink);
-				font-family: "Newsreader", serif;
-				font-size: 0.88rem;
-				font-style: italic;
+				font-family: var(--font-sans);
+				font-size: 0.78rem;
+				font-weight: 500;
 				text-decoration: none;
 				cursor: pointer;
-				transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+				transition: border-color 0.18s ease, color 0.18s ease;
 			}
 			.sidebar .contact-mini a:hover,
 			.sidebar .contact-mini button:hover {
-				background: var(--accent-wash);
-				border-color: var(--accent-soft);
-				color: var(--accent);
+				border-color: var(--ink);
+				color: var(--ink);
 			}
 			.contact-footnote {
-				margin: -0.7rem 0 1.6rem;
-				font-family: 'Newsreader', serif;
-				font-size: 0.78rem;
-				font-style: italic;
+				margin: 0.7rem 0 0;
+				font-family: var(--font-sans);
+				font-size: 0.72rem;
 				color: var(--ink-mute);
-				line-height: 1.45;
-				/* inherits text-align from .sidebar — center on mobile, left on desktop */
-			}
-			.contact-footnote em {
-				font-style: italic;
-				color: var(--ink-soft);
+				line-height: 1.5;
 			}
 
+			.institution-badges {
+				display: flex;
+				flex-direction: column;
+				gap: 0;
+			}
 			.institution-badge {
 				display: flex;
 				align-items: center;
-				gap: 0.65rem;
-				padding: 0.5rem 0.75rem;
-				border-radius: 6px;
-				background: var(--paper-soft);
-				border: 1px solid var(--rule);
+				gap: 0.7rem;
+				padding: 0.65rem 0;
+				border-top: 1px solid var(--rule);
 				text-decoration: none;
 				color: var(--ink);
-				margin-bottom: 0.4rem;
-				transition: transform 0.18s ease, border-color 0.18s ease;
+				transition: color 0.18s ease;
+			}
+			.institution-badge:first-child {
+				border-top: none;
+				padding-top: 0.3rem;
 			}
 			.institution-badge:hover {
-				transform: translateY(-1px);
-				border-color: var(--accent-soft);
+				color: var(--accent);
 			}
 			.institution-badge .logo-img {
-				width: 26px;
-				height: 26px;
+				width: 22px;
+				height: 22px;
 				object-fit: contain;
 				flex-shrink: 0;
-				border-radius: 3px;
-				background: var(--paper);
+				border-radius: 0;
+				background: transparent;
+				filter: grayscale(0.3);
 			}
 			.institution-badge .info {
 				line-height: 1.3;
 				text-align: left;
 			}
 			.institution-badge .info strong {
-				font-size: 0.86rem;
+				font-size: 0.82rem;
 				display: block;
 				font-weight: 600;
 				color: var(--ink);
 			}
 			.institution-badge .info span {
-				font-size: 0.74rem;
-				font-style: italic;
+				font-size: 0.72rem;
 				color: var(--ink-mute);
-			}
-			.institution-badges {
-				display: flex;
-				flex-wrap: wrap;
-				justify-content: center;
-				gap: 0.5rem;
-			}
-
-			/* --- Education cards (main column) --- */
-			.edu-card {
-				display: flex;
-				align-items: flex-start;
-				gap: 1rem;
-				padding: 1rem 1.2rem;
-				border-radius: 6px;
-				background: var(--paper-soft);
-				border: 1px solid var(--rule);
-				margin-bottom: 0.85rem;
-				text-decoration: none;
-				transition: transform 0.18s ease, border-color 0.18s ease;
-			}
-			.edu-card:hover {
-				transform: translateY(-1px);
-				border-color: var(--accent-soft);
-			}
-			.edu-card .logo-img {
-				width: 40px;
-				height: 40px;
-				object-fit: contain;
-				flex-shrink: 0;
-				border-radius: 3px;
-				background: var(--paper);
-			}
-			.edu-card .edu-body {
-				line-height: 1.5;
-			}
-			.edu-card .edu-body strong {
-				font-size: 1rem;
-				display: block;
-				color: var(--ink);
-				font-weight: 600;
-			}
-			.edu-card .edu-body span {
-				font-size: 0.9rem;
-				font-style: italic;
-				color: var(--ink-mute);
+				font-family: var(--font-mono);
 			}
 
 			/* --- Main content column --- */
@@ -218,85 +173,200 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				min-width: 0;
 			}
 			.content .section {
-				margin-bottom: 2.4rem;
+				margin-bottom: 3rem;
 			}
 			.content p {
 				margin-bottom: 1em;
-				font-size: 1.02rem;
-				line-height: 1.7;
+				font-size: 1rem;
+				line-height: 1.65;
+				color: var(--ink-soft);
 			}
-			.content ul {
-				padding-left: 0;
+
+			/* --- Numbered entry cards (education / research / projects) --- */
+			.entry-list {
 				list-style: none;
+				padding: 0;
+				margin: 0;
+				counter-reset: entry;
+				display: grid;
+				gap: 0.9rem;
 			}
-			.content li {
-				margin-bottom: 1.1rem;
-				padding-left: 1.2rem;
+			.entry {
 				position: relative;
+				display: grid;
+				grid-template-columns: 2.4rem 1fr;
+				gap: 0.5rem;
+				padding: 1.5rem 1.6rem;
+				background: var(--bg-soft);
+				counter-increment: entry;
+				transition: background-color 0.2s ease;
 			}
-			.content li::before {
-				content: "❦";
+			.entry::after {
+				content: "";
 				position: absolute;
 				left: 0;
 				top: 0;
-				color: var(--accent);
-				font-size: 0.85rem;
-				transform: translateY(2px);
+				bottom: 0;
+				width: 3px;
+				background: var(--ink);
+				opacity: 0;
+				transition: opacity 0.2s ease;
 			}
-
-			.award-card {
-				background: var(--paper-soft);
-				border: 1px solid var(--rule);
-				border-left: 3px solid var(--accent);
-				padding: 1rem 1.2rem;
-				border-radius: 0 6px 6px 0;
+			.entry:hover {
+				background: #ededeb;
 			}
-			.award-card strong {
+			.entry:hover::after {
+				opacity: 1;
+			}
+			.entry::before {
+				content: counter(entry, decimal-leading-zero);
+				font-family: var(--font-mono);
+				font-size: 0.9rem;
 				color: var(--ink);
+				font-weight: 500;
+				padding-top: 0.2rem;
+				letter-spacing: 0.02em;
+			}
+			.entry-body {
+				min-width: 0;
+			}
+			.entry-head {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: space-between;
+				align-items: baseline;
+				gap: 0.6rem;
+				margin-bottom: 0.2rem;
+			}
+			.entry-title {
+				font-size: 1rem;
+				font-weight: 600;
+				color: var(--ink);
+				display: inline-flex;
+				align-items: center;
+				gap: 0.55rem;
+				flex-wrap: wrap;
+			}
+			.entry-title a {
+				color: inherit;
+				text-decoration: none;
 				font-weight: 600;
 			}
-			.award-card .where {
-				display: block;
-				font-style: italic;
-				font-size: 0.9rem;
+			.entry-title a:hover {
+				color: var(--accent);
+				background: transparent;
+			}
+			.entry-logo {
+				width: 22px;
+				height: 22px;
+				object-fit: contain;
+				flex-shrink: 0;
+				border-radius: 0;
+				background: transparent;
+				filter: grayscale(0.2);
+			}
+			.entry-meta {
+				font-family: var(--font-mono);
+				font-size: 0.78rem;
 				color: var(--ink-mute);
-				margin-top: 0.15rem;
+				white-space: nowrap;
+			}
+			.entry-meta em {
+				font-style: normal;
+				color: var(--accent);
+			}
+			.entry-sub {
+				font-size: 0.88rem;
+				color: var(--ink-soft);
+				margin-top: 0.2rem;
+				line-height: 1.55;
 			}
 
-			.methods {
-				color: var(--ink-soft);
-				font-size: 1rem;
-				line-height: 1.95;
+			/* --- Award block --- */
+			.award {
+				position: relative;
+				padding: 1.5rem 1.6rem;
+				background: var(--bg-soft);
+				transition: background-color 0.2s ease;
 			}
-			.methods em {
-				font-style: italic;
-				color: var(--ink-soft);
+			.award::after {
+				content: "";
+				position: absolute;
+				left: 0;
+				top: 0;
+				bottom: 0;
+				width: 3px;
+				background: var(--ink);
+				opacity: 0;
+				transition: opacity 0.2s ease;
+			}
+			.award:hover {
+				background: #ededeb;
+			}
+			.award:hover::after {
+				opacity: 1;
+			}
+			.award strong {
+				display: block;
+				color: var(--ink);
+				font-weight: 600;
+				font-size: 1rem;
+			}
+			.award .where {
+				display: block;
+				font-size: 0.85rem;
+				color: var(--ink-mute);
+				margin-top: 0.2rem;
+			}
+
+			/* --- Methods table --- */
+			.methods-table {
+				display: grid;
+				grid-template-columns: minmax(140px, auto) 1fr;
+				gap: 0;
+				font-size: 0.92rem;
+			}
+			.methods-table dt {
+				padding: 0.55rem 0;
+				border-top: 1px solid var(--rule);
+				font-size: 0.74rem;
+				text-transform: uppercase;
+				letter-spacing: 0.1em;
+				color: var(--ink-mute);
+				font-weight: 500;
+			}
+			.methods-table dd {
+				padding: 0.55rem 0;
+				margin: 0;
+				border-top: 1px solid var(--rule);
+				color: var(--ink);
+			}
+			.methods-table dt:first-of-type,
+			.methods-table dd:first-of-type {
+				border-top: 1px solid var(--rule-strong);
+			}
+			.methods-table dt:last-of-type,
+			.methods-table dd:last-of-type {
+				border-bottom: 1px solid var(--rule);
 			}
 
 			.gh-stars {
 				display: inline-flex;
-				align-items: baseline;
-				gap: 0.18em;
-				margin-left: 0.45em;
-				padding: 0.05em 0.5em;
-				border: 1px solid var(--rule);
-				border-radius: 999px;
-				background: var(--paper-soft);
-				color: var(--accent);
-				font-size: 0.78em;
-				font-style: italic;
+				align-items: center;
+				gap: 0.2em;
+				margin-left: 0.4em;
+				color: var(--ink-mute);
+				font-family: var(--font-mono);
+				font-size: 0.78rem;
 				font-weight: 500;
-				letter-spacing: 0.02em;
-				vertical-align: 0.1em;
+				letter-spacing: 0.01em;
 			}
-			.methods strong {
-				color: var(--ink);
-				font-weight: 600;
-				font-style: normal;
+			.gh-stars [aria-hidden] {
+				color: var(--accent);
 			}
 
 			.clustrmaps-wrap {
-				margin-top: 1.5rem;
+				margin-top: 2rem;
 				opacity: 0.7;
 			}
 
@@ -304,11 +374,11 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 			@media (min-width: 800px) {
 				.about-layout {
 					display: grid;
-					grid-template-columns: 260px minmax(0, 1fr);
+					grid-template-columns: 240px minmax(0, 1fr);
 					flex-direction: row;
-					gap: 3rem;
+					gap: 4rem;
 					max-width: 1100px;
-					padding: 3rem 1rem 4rem;
+					padding: 3.5rem 1rem 4rem;
 					align-items: start;
 				}
 				.sidebar {
@@ -327,41 +397,18 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				}
 				.sidebar::-webkit-scrollbar-thumb {
 					background-color: var(--rule);
-					border-radius: 3px;
+					border-radius: 0;
 				}
 				.profile-frame {
-					margin: 0 0 1.1rem 0;
+					width: 160px;
+					height: 160px;
 				}
 				.sidebar .profile-photo {
-					width: 168px;
-					height: 168px;
+					width: 160px;
+					height: 160px;
 				}
 				.sidebar h1 {
-					font-size: 1.85rem;
-					text-align: left;
-				}
-				.sidebar h1::after {
-					margin: 0.4rem 0 0;
-				}
-				.sidebar .tagline {
-					font-size: 1rem;
-					text-align: left;
-				}
-				.sidebar .contact-mini {
-					justify-content: flex-start;
-				}
-				.institution-badges {
-					display: block;
-				}
-				.edu-card .logo-img {
-					width: 44px;
-					height: 44px;
-				}
-				.edu-card .edu-body strong {
-					font-size: 1.06rem;
-				}
-				.content .section {
-					margin-bottom: 2.8rem;
+					font-size: 1.65rem;
 				}
 			}
 		</style>
@@ -392,12 +439,13 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 					})();
 				</script>
 				<h1>Mingtian Yang</h1>
-				<p class="tagline">Psychology · AI · Investment — interdisciplinary explorer</p>
+				<p class="tagline">Psychology · AI · Investment</p>
 
+				<div class="side-label">Contact</div>
 				<div class="contact-mini">
-					<EmailReveal variant="pill" size={15} />
+					<EmailReveal variant="pill" size={14} />
 					<a href="https://github.com/Morrow-Yang" target="_blank" title="GitHub">
-						<Icon name="github" size={15} />
+						<Icon name="github" size={14} />
 						GitHub
 					</a>
 					<a
@@ -406,20 +454,21 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 						rel="noopener noreferrer"
 						title="Plib profile · requires PKU login"
 					>
-						<Icon name="book" size={15} />
+						<Icon name="book" size={14} />
 						Plib
 					</a>
 				</div>
 				<p class="contact-footnote">
-					— <em>Plib</em> resources are accessible to the PKU community only.
+					Plib resources are accessible to the PKU community only.
 				</p>
 
+				<div class="side-label">Affiliations</div>
 				<div class="institution-badges">
 					<a href="https://pku.edu.cn" target="_blank" class="institution-badge">
 						<img src="/pku-logo.svg" class="logo-img" alt="PKU seal" />
 						<div class="info">
 							<strong>Peking University</strong>
-							<span>B.S. in Psychology</span>
+							<span>B.S. Psychology</span>
 						</div>
 					</a>
 					<a href="https://www.yale.edu" target="_blank" class="institution-badge">
@@ -457,43 +506,58 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 					<p>
 						My ambition is to <strong>understand the mind</strong> — both biological and artificial —
 						with depth and care, and to treat <strong>investment</strong> as the lever that turns that
-						understanding into real-world incentive and impact. <em>Psychology</em>, <em>AI</em>, and
-						<em>Investment</em> are the three sides of how I want to think and act in the world.
+						understanding into real-world incentive and impact. Psychology, AI, and Investment are the
+						three sides of how I want to think and act in the world.
 					</p>
 				</div>
 
 				<div class="section">
 					<h2>Education</h2>
-					<a href="https://www.pku.edu.cn" target="_blank" class="edu-card">
-						<img src="/pku-logo.svg" class="logo-img" alt="PKU seal" />
-						<div class="edu-body">
-							<strong>Peking University</strong>
-							<span>2024.8 – Present</span><br />
-							<span>B.S. in Psychology</span><br />
-							<span>Course track: AI + Psyc and Cog Sciences</span>
-						</div>
-					</a>
-					<a href="https://summer.yale.edu" target="_blank" class="edu-card">
-						<img src="/yale-logo.svg" class="logo-img" alt="Yale shield" />
-						<div class="edu-body">
-							<strong>Yale University</strong>
-							<span>2025.6 – 2025.8</span><br />
-							<span>Summer Session</span>
-						</div>
-					</a>
-					<a href="https://www.psy.ntu.edu.tw" target="_blank" class="edu-card">
-						<img src="/ntu-logo.png" class="logo-img" alt="NTU seal" />
-						<div class="edu-body">
-							<strong>National Taiwan University</strong>
-							<span>2026.9 – 2026.12 · <em>upcoming</em></span><br />
-							<span>Visiting Student, Department of Psychology</span>
-						</div>
-					</a>
+					<ol class="entry-list">
+						<li class="entry">
+							<div class="entry-body">
+								<div class="entry-head">
+									<span class="entry-title">
+										<img src="/pku-logo.svg" class="entry-logo" alt="PKU seal" />
+										<a href="https://www.pku.edu.cn" target="_blank">Peking University</a>
+									</span>
+									<span class="entry-meta">2024.8 – Present</span>
+								</div>
+								<div class="entry-sub">
+									B.S. in Psychology · Course track: AI + Psyc and Cog Sciences
+								</div>
+							</div>
+						</li>
+						<li class="entry">
+							<div class="entry-body">
+								<div class="entry-head">
+									<span class="entry-title">
+										<img src="/yale-logo.svg" class="entry-logo" alt="Yale shield" />
+										<a href="https://summer.yale.edu" target="_blank">Yale University</a>
+									</span>
+									<span class="entry-meta">2025.6 – 2025.8</span>
+								</div>
+								<div class="entry-sub">Summer Session</div>
+							</div>
+						</li>
+						<li class="entry">
+							<div class="entry-body">
+								<div class="entry-head">
+									<span class="entry-title">
+										<img src="/ntu-logo.png" class="entry-logo" alt="NTU seal" />
+										<a href="https://www.ntu.edu.tw" target="_blank">National Taiwan University</a>
+									</span>
+									<span class="entry-meta">2026.9 – 2026.12 <em>· upcoming</em></span>
+								</div>
+								<div class="entry-sub">Visiting Student</div>
+							</div>
+						</li>
+					</ol>
 				</div>
 
 				<div class="section">
 					<h2>Award</h2>
-					<div class="award-card">
+					<div class="award">
 						<strong>Second-Class Scholarship for Academic Excellence</strong>
 						<span class="where">School of Psychological and Cognitive Sciences, Peking University</span>
 					</div>
@@ -501,68 +565,96 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 				<div class="section">
 					<h2>Research Experience</h2>
-					<ul>
-						<li>
-							<strong>Undergraduate Research Assistant<br />2025.3 – 2026.2</strong><br />
-							Supervised by
-							<a href="https://www.gsm.pku.edu.cn/faculty/ybai/" target="_blank"
-								>Prof. Bai Yang (柏阳)</a
-							>, at
-							<a href="https://www.gsm.pku.edu.cn" target="_blank"
-								>Guanghua School of Management, Peking University</a
-							><br />
-							Marketing and organizational psychology meta-analysis and a project using LLMs to
-							annotate startup fundraising documents.
+					<ol class="entry-list">
+						<li class="entry">
+							<div class="entry-body">
+								<div class="entry-head">
+									<span class="entry-title">Undergraduate Research Assistant</span>
+									<span class="entry-meta">2025.3 – 2026.2</span>
+								</div>
+								<div class="entry-sub">
+									Supervised by
+									<a href="https://www.gsm.pku.edu.cn/faculty/ybai/" target="_blank"
+										>Prof. Bai Yang (柏阳)</a
+									>, at
+									<a href="https://www.gsm.pku.edu.cn" target="_blank"
+										>Guanghua School of Management, Peking University</a
+									>. Marketing and organizational psychology meta-analysis and a project using LLMs to
+									annotate startup fundraising documents.
+								</div>
+							</div>
 						</li>
-						<li>
-							<strong>Undergraduate Research Assistant<br />2025.11 – Present</strong><br />
-							Supervised by
-							<a href="https://ypeng.org" target="_blank">Prof. Peng Yujia (彭玉佳)</a>, at
-							<a href="https://www.psy.pku.edu.cn" target="_blank"
-								>School of Psychological and Cognitive Sciences</a
-							>
-							and
-							<a href="https://www.ai.pku.edu.cn" target="_blank">Institute for AI, Peking University</a
-							><br />
-							Affective computing research using behavioral experiments and computational modeling.
+						<li class="entry">
+							<div class="entry-body">
+								<div class="entry-head">
+									<span class="entry-title">Undergraduate Research Assistant</span>
+									<span class="entry-meta">2025.11 – Present</span>
+								</div>
+								<div class="entry-sub">
+									Supervised by
+									<a href="https://ypeng.org" target="_blank">Prof. Peng Yujia (彭玉佳)</a>, at
+									<a href="https://www.psy.pku.edu.cn" target="_blank"
+										>School of Psychological and Cognitive Sciences</a
+									>
+									and
+									<a href="https://www.ai.pku.edu.cn" target="_blank">Institute for AI, Peking University</a
+									>. Affective computing research using behavioral experiments and computational
+									modeling.
+								</div>
+							</div>
 						</li>
-					</ul>
+					</ol>
 				</div>
 
 				<div class="section">
 					<h2>Projects</h2>
-					<ul>
-						<li>
-							<strong
-								><a href="https://github.com/skyllwt/OmegaWiki" target="_blank" rel="noopener noreferrer"
-									>ΩmegaWiki</a
-								></strong
-							><span class="gh-stars" data-gh-repo="skyllwt/OmegaWiki" hidden>
-								<span aria-hidden="true">★</span>
-								<span data-gh-count></span>
-							</span> — an <strong>end-to-end multi-agent framework for AI research</strong>, built by
-							<a href="https://cuibinpku.github.io/" target="_blank" rel="noopener noreferrer"
-								>DAIR Lab</a
-							> at Peking University and realizing Karpathy's LLM-Wiki vision. The work centers on
-							<strong>designing and composing the agent framework</strong> itself: 24 specialized
-							Claude Code skills are orchestrated into a coordinated pipeline that covers the full
-							research lifecycle — paper ingestion, knowledge-graph construction, gap detection, idea
-							generation, experiment design, paper drafting, and reviewer rebuttals — all anchored on a
-							single compounding wiki. As an undergraduate team member, my contributions focus on
-							the <strong>output stage</strong> — paper writing, posters, slides, and PR.
+					<ol class="entry-list">
+						<li class="entry">
+							<div class="entry-body">
+								<div class="entry-head">
+									<span class="entry-title">
+										<a href="https://github.com/skyllwt/OmegaWiki" target="_blank" rel="noopener noreferrer"
+											>ΩmegaWiki</a
+										>
+										<span class="gh-stars" data-gh-repo="skyllwt/OmegaWiki" hidden>
+											<span aria-hidden="true">★</span>
+											<span data-gh-count></span>
+										</span>
+									</span>
+									<span class="entry-meta">PKU DAIR Lab</span>
+								</div>
+								<div class="entry-sub">
+									An <strong>end-to-end multi-agent framework for AI research</strong>, built by
+									<a href="https://cuibinpku.github.io/" target="_blank" rel="noopener noreferrer"
+										>DAIR Lab</a
+									> at Peking University and realizing Karpathy's LLM-Wiki vision. The work centers on
+									<strong>designing and composing the agent framework</strong> itself: 27 specialized
+									Claude Code skills are orchestrated into a coordinated pipeline that covers the full
+									research lifecycle — paper ingestion, knowledge-graph construction, gap detection,
+									idea generation, experiment design, paper drafting, and reviewer rebuttals — all
+									anchored on a single compounding wiki. As an undergraduate team member, my
+									contributions focus on the <strong>output stage</strong> — paper writing, posters,
+									slides, and PR.
+								</div>
+							</div>
 						</li>
-					</ul>
+					</ol>
 				</div>
 
 				<div class="section">
 					<h2>Methods &amp; Tools</h2>
-					<p class="methods">
-						<em>I code in</em> <strong>Python · R · SQL</strong>.<br />
-						<em>I train models in</em> <strong>PyTorch</strong>.<br />
-						<em>I build agent systems in</em> <strong>Claude Code</strong>.<br />
-						<em>I run behavioral experiments in</em> <strong>PsychoPy</strong>.<br />
-						<em>Day-to-day,</em> <strong>command-line tools · MS Office · Adobe Premiere Pro</strong>.
-					</p>
+					<dl class="methods-table">
+						<dt>Languages</dt>
+						<dd>Python · R · SQL</dd>
+						<dt>Models</dt>
+						<dd>PyTorch</dd>
+						<dt>Agent Systems</dt>
+						<dd>Claude Code</dd>
+						<dt>Experiments</dt>
+						<dd>PsychoPy</dd>
+						<dt>Day-to-day</dt>
+						<dd>Command-line tools · MS Office · Adobe Premiere Pro</dd>
+					</dl>
 				</div>
 
 				<div class="section">

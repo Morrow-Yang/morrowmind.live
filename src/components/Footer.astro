@@ -5,53 +5,59 @@ const today = new Date();
 ---
 
 <footer>
-	<div class="ornament" aria-hidden="true">✦  ❦  ✦</div>
-	<p class="copyright">&copy; {today.getFullYear()} Mingtian Yang</p>
-	<div class="social-links">
-		<EmailReveal variant="icon" size={22} />
-		<a href="https://github.com/Morrow-Yang" target="_blank" title="GitHub">
-			<span class="sr-only">Go to my GitHub</span>
-			<Icon name="github" size={22} />
-		</a>
+	<div class="footer-inner">
+		<p class="copyright">&copy; {today.getFullYear()} Mingtian Yang</p>
+		<div class="social-links">
+			<EmailReveal variant="icon" size={20} />
+			<a href="https://github.com/Morrow-Yang" target="_blank" title="GitHub">
+				<span class="sr-only">Go to my GitHub</span>
+				<Icon name="github" size={20} />
+			</a>
+		</div>
 	</div>
 </footer>
 <style>
 	footer {
-		padding: 3em 1em 4em;
-		margin-top: 4em;
-		border-top: 1px dashed var(--rule);
-		color: var(--ink-soft);
-		text-align: center;
+		padding: 2.5em 1em 3em;
+		margin-top: 5em;
+		border-top: 1px solid var(--rule);
 		background: transparent;
 	}
-	.ornament {
-		color: var(--accent);
-		letter-spacing: 0.5em;
-		font-size: 0.85rem;
-		margin-bottom: 1em;
+	.footer-inner {
+		max-width: 1100px;
+		margin: 0 auto;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1.5em;
+		flex-wrap: wrap;
 	}
 	.copyright {
 		margin: 0;
-		font-size: 0.92rem;
-		font-style: italic;
+		font-size: 0.8rem;
 		color: var(--ink-mute);
+		font-family: var(--font-mono);
 	}
 	.social-links {
 		display: flex;
-		justify-content: center;
 		align-items: center;
-		gap: 1em;
-		margin-top: 1.2em;
+		gap: 0.6em;
 	}
 	.social-links a {
 		display: inline-flex;
 		text-decoration: none;
 		color: var(--ink-soft);
-		padding: 0.5em 0.2em;
-		transition: color 0.15s ease, transform 0.15s ease;
+		padding: 0.4em 0.2em;
+		transition: color 0.15s ease;
 	}
 	.social-links a:hover {
 		color: var(--accent);
-		transform: translateY(-1px);
+	}
+	@media (max-width: 720px) {
+		.footer-inner {
+			justify-content: center;
+			flex-direction: column;
+			gap: 1em;
+		}
 	}
 </style>

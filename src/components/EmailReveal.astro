@@ -59,23 +59,21 @@ const { variant = 'icon', size = 22 } = Astro.props;
 		transform: translateY(-1px);
 	}
 	.email-reveal--pill .email-trigger {
-		padding: 0.42rem 0.8rem;
-		border-radius: 999px;
+		padding: 0.45rem 0.8rem;
+		border-radius: 0;
 		border: 1px solid var(--rule);
-		background: var(--paper-soft);
+		background: var(--bg);
 		color: var(--ink);
-		font-family: 'Newsreader', serif;
-		font-size: 0.88rem;
-		font-style: italic;
+		font-family: var(--font-sans);
+		font-size: 0.82rem;
+		font-weight: 500;
 		transition:
-			background 0.18s ease,
 			border-color 0.18s ease,
 			color 0.18s ease;
 	}
 	.email-reveal--pill .email-trigger:hover {
-		background: var(--accent-wash);
-		border-color: var(--accent-soft);
-		color: var(--accent);
+		border-color: var(--ink);
+		color: var(--ink);
 	}
 
 	/* Full-screen overlay */
@@ -88,7 +86,7 @@ const { variant = 'icon', size = 22 } = Astro.props;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		background: rgba(28, 37, 65, 0.45);
+		background: rgba(0, 0, 0, 0.5);
 		backdrop-filter: blur(4px);
 		-webkit-backdrop-filter: blur(4px);
 		z-index: 1000;
@@ -99,11 +97,11 @@ const { variant = 'icon', size = 22 } = Astro.props;
 	.email-card {
 		background: #ffffff;
 		border: 1px solid var(--rule);
-		border-radius: 14px;
+		border-radius: 2px;
 		padding: 2.2rem 2.6rem 1.4rem;
 		box-shadow:
-			0 30px 60px rgba(28, 37, 65, 0.28),
-			0 10px 24px rgba(28, 37, 65, 0.18);
+			0 30px 60px rgba(0, 0, 0, 0.18),
+			0 10px 24px rgba(0, 0, 0, 0.12);
 		text-align: center;
 		max-width: 100%;
 		animation: email-card-zoom 0.22s cubic-bezier(0.16, 1, 0.3, 1);
@@ -117,9 +115,8 @@ const { variant = 'icon', size = 22 } = Astro.props;
 	}
 	.email-hint {
 		margin: 1rem 0 0;
-		font-family: 'Newsreader', serif;
-		font-size: 0.82rem;
-		font-style: italic;
+		font-family: var(--font-sans);
+		font-size: 0.78rem;
 		color: var(--ink-mute);
 		letter-spacing: 0.02em;
 	}
