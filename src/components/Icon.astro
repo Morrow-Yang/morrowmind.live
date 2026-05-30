@@ -1,5 +1,5 @@
 ---
-type IconName = 'email' | 'github' | 'wechat' | 'book';
+type IconName = 'email' | 'github' | 'wechat' | 'book' | 'xiaohongshu';
 
 interface Props {
 	name: IconName;
@@ -63,6 +63,20 @@ const { name, size = 24, class: className } = Astro.props;
 			fill="currentColor"
 		>
 			<path d="M11 3H4a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h7V3zm2 0v17h7a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1h-7zM5.5 6h4v1.2h-4V6zm0 2.6h4v1.2h-4V8.6zm0 2.6h4v1.2h-4v-1.2zm9-5.2h4v1.2h-4V6zm0 2.6h4v1.2h-4V8.6zm0 2.6h4v1.2h-4v-1.2z" />
+		</svg>
+	)
+}
+{
+	name === 'xiaohongshu' && (
+		<svg
+			class={className}
+			viewBox="0 0 24 24"
+			aria-hidden="true"
+			width={size}
+			height={size}
+			fill="currentColor"
+		>
+			<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h-2v-6h2v6zm0-8h-2V7h2v2zm4 8h-2v-6h2v6zm0-8h-2V7h2v2z" />
 		</svg>
 	)
 }
