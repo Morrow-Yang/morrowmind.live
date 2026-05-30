@@ -52,6 +52,35 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 			.sidebar .profile-photo.is-loaded {
 				opacity: 1;
 			}
+			.profile-frame {
+				position: relative;
+				cursor: pointer;
+			}
+			.profile-frame .photo-hint {
+				position: absolute;
+				bottom: 0;
+				left: 0;
+				right: 0;
+				text-align: center;
+				font-size: 0.65rem;
+				font-weight: 600;
+				letter-spacing: 0.06em;
+				color: #fff;
+				padding: 0.5rem 0 0.35rem;
+				border-radius: 0 0 50% 50%;
+				pointer-events: none;
+				opacity: 0;
+				transition: opacity 0.3s ease;
+				text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+				background: linear-gradient(to top, rgba(0,0,0,0.35), transparent);
+			}
+			.profile-frame:hover .photo-hint {
+				opacity: 1;
+			}
+			.profile-frame.is-shuffling .profile-photo {
+				opacity: 0.3;
+				filter: grayscale(0.5) blur(2px);
+			}
 			.sidebar h1 {
 				font-family: var(--font-sans);
 				font-weight: 700;
@@ -405,25 +434,51 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 		<Header />
 		<main class="about-layout">
 			<aside class="sidebar">
-				<div class="profile-frame">
+				<div class="profile-frame" id="photo-frame" title="Click to shuffle">
 					<img
 						id="profile-photo"
 						alt="Mingtian Yang portrait"
 						class="profile-photo"
 						loading="eager"
 					/>
+					<span class="photo-hint">Tap for a surprise</span>
 				</div>
 				<script is:inline>
 					(function () {
 						var photos = ['/生活照.jpg', '/生活照2.jpg', '/生活照3.jpg'];
-						var pick = photos[Math.floor(Math.random() * photos.length)];
 						var img = document.getElementById('profile-photo');
-						if (!img) return;
+						var frame = document.getElementById('photo-frame');
+						if (!img || !frame) return;
+						var current = '';
+						function pickRandom() {
+							var pool = photos.filter(function (p) { return p !== current; });
+							return pool[Math.floor(Math.random() * pool.length)];
+						}
+						function loadPhoto(src) {
+							current = src;
+							img.classList.remove('is-loaded');
+							frame.classList.add('is-shuffling');
+							var temp = new Image();
+							temp.onload = function () {
+								img.src = src;
+								frame.classList.remove('is-shuffling');
+								img.classList.add('is-loaded');
+							};
+							temp.onerror = function () {
+								frame.classList.remove('is-shuffling');
+							};
+							temp.src = src;
+						}
 						img.addEventListener('load', function () {
 							img.classList.add('is-loaded');
 						});
-						img.src = pick;
+						var first = photos[Math.floor(Math.random() * photos.length)];
+						img.src = first;
+						current = first;
 						if (img.complete) img.classList.add('is-loaded');
+						frame.addEventListener('click', function () {
+							loadPhoto(pickRandom());
+						});
 					})();
 				</script>
 				<h1>Mingtian Yang</h1>
