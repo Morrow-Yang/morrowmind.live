@@ -276,6 +276,23 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				gap: 0.55rem;
 				flex-wrap: wrap;
 			}
+			.project-links {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.3rem;
+			}
+			.project-link {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				color: var(--ink-mute);
+				text-decoration: none;
+				transition: color 0.18s ease;
+			}
+			.project-link:hover {
+				color: var(--accent);
+				background: transparent;
+			}
 			.entry-title a {
 				color: inherit;
 				text-decoration: none;
@@ -667,20 +684,41 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 							<div class="entry-body">
 								<div class="entry-head">
 									<span class="entry-title">
-										<a href="https://github.com/skyllwt/AutoSci" target="_blank" rel="noopener noreferrer"
-											>AutoSci</a
-										>
+										<span>AutoSci</span>
+										<span class="project-links" aria-label="AutoSci links">
+											<a
+												href="https://github.com/skyllwt/AutoSci"
+												target="_blank"
+												rel="noopener noreferrer"
+												class="project-link"
+												title="GitHub repository"
+												aria-label="AutoSci GitHub repository"
+											>
+												<Icon name="github" size={14} />
+											</a>
+											<a
+												href="https://arxiv.org/abs/2605.31468"
+												target="_blank"
+												rel="noopener noreferrer"
+												class="project-link"
+												title="arXiv paper"
+												aria-label="AutoSci arXiv paper"
+											>
+												<svg
+													viewBox="0 0 512 512"
+													width="14"
+													height="14"
+													aria-hidden="true"
+													fill="currentColor"
+												>
+													<path d="M256 32C132.3 32 32 132.3 32 256s100.3 224 224 224 224-100.3 224-224S379.7 32 256 32zm0 32c106.1 0 192 85.9 192 192s-85.9 192-192 192S64 362.1 64 256 149.9 64 256 64zm-58.6 84c-8.9 0-16 7.2-16 16.1 0 8.9 7.1 16 16 16h56.5l-82.3 96.8c-5.1 6.1-6.3 14.6-3.1 21.9 3.2 7.3 10.4 12 18.4 12h108.6c8.9 0 16-7.2 16-16s-7.1-16-16-16h-75.7l82.3-96.8c5.1-6.1 6.3-14.6 3.1-21.9-3.2-7.3-10.4-12-18.4-12H197.4z" />
+												</svg>
+											</a>
+										</span>
 										<span class="gh-stars" data-gh-repo="skyllwt/AutoSci" hidden>
 											<span aria-hidden="true">★</span>
 											<span data-gh-count></span>
 										</span>
-										<a
-											href="https://arxiv.org/abs/2605.31468"
-											target="_blank"
-											rel="noopener noreferrer"
-											class="entry-meta"
-											style="text-decoration: none;"
-										>· arXiv</a>
 									</span>
 									<span class="entry-meta">PKU DAIR Lab</span>
 								</div>
