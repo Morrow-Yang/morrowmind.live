@@ -93,10 +93,11 @@ import Icon from './Icon.astro';
 		display: inline-flex;
 		color: var(--ink-soft);
 		padding: 0.5em 0.3em;
-		transition: color 0.15s ease;
+		transition: color 0.15s ease, transform 0.15s ease;
 	}
 	.social-links a:hover {
 		color: var(--accent);
+		transform: translateY(-1px);
 	}
 	@media (max-width: 720px) {
 		.social-links {

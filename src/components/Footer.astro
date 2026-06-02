@@ -48,10 +48,11 @@ const today = new Date();
 		text-decoration: none;
 		color: var(--ink-soft);
 		padding: 0.4em 0.2em;
-		transition: color 0.15s ease;
+		transition: color 0.15s ease, transform 0.15s ease;
 	}
 	.social-links a:hover {
 		color: var(--accent);
+		transform: translateY(-1px);
 	}
 	@media (max-width: 720px) {
 		.footer-inner {

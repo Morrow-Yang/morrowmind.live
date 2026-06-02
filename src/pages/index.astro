@@ -287,11 +287,12 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				justify-content: center;
 				color: var(--ink-mute);
 				text-decoration: none;
-				transition: color 0.18s ease;
+				transition: color 0.15s ease, transform 0.15s ease;
 			}
 			.project-link:hover {
 				color: var(--accent);
 				background: transparent;
+				transform: translateY(-1px);
 			}
 			.entry-title a {
 				color: inherit;
@@ -394,6 +395,11 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				font-size: 0.78rem;
 				font-weight: 500;
 				letter-spacing: 0.01em;
+				cursor: default;
+				transition: transform 0.15s ease;
+			}
+			.gh-stars:hover {
+				transform: translateY(-1px);
 			}
 			.gh-stars [aria-hidden] {
 				color: var(--accent);

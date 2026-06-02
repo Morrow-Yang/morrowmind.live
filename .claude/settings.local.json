@@ -20,7 +20,26 @@
       "Bash(gh api:*)",
       "WebFetch(domain:roujinn.github.io)",
       "Bash(do echo:*)",
-      "Bash(python3:*)"
+      "Bash(python3:*)",
+      "Bash(ls /Users/morrow/Documents/morrowmind.live && echo \"---\" && ls /Users/morrow/Documents/omegawiki 2>/dev/null || echo \"omegawiki not found at that path\")",
+      "Read(//Users/morrow/Documents/OmegaWiki/**)",
+      "Skill(frontend-design:frontend-design)",
+      "Skill(frontend-design:frontend-design:*)",
+      "Bash(npm install *)",
+      "Bash(kill %1)",
+      "Bash(pkill -f \"astro dev\")",
+      "Bash(ls -lat ~/Downloads | grep -iE \"chatgpt|image|coach\" | head -10)",
+      "Read(//Users/morrow/Downloads/**)",
+      "Bash(file \"/Users/morrow/Downloads/ChatGPT Image 2026年5月18日 02_02_08.png\" && mv \"/Users/morrow/Downloads/ChatGPT Image 2026年5月18日 02_02_08.png\" /Users/morrow/Documents/morrowmind.live/src/assets/ai-english-coach.png && ls -la /Users/morrow/Documents/morrowmind.live/src/assets/ai-english-coach.*)",
+      "Read(//Users/morrow/Documents/**)",
+      "Bash(grep -iE \"email|mail|\\\\.\\(png|jpg|jpeg|gif|svg\\)$\")",
+      "Bash(cd /tmp/morrow-yang-redirect && cat .github/workflows/*.yml 2>/dev/null ; echo \"---PAGES CONFIG---\" && gh api repos/Morrow-Yang/Morrow-Yang.github.io/pages 2>&1 | head -30)",
+      "Read(//private/tmp/morrow-yang-redirect/**)",
+      "Bash(xxd)",
+      "WebFetch(domain:morrowmind.live)"
+    ],
+    "additionalDirectories": [
+      "/Users/morrow/Downloads"
     ]
   }
 }
