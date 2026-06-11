@@ -9,7 +9,7 @@ const today = new Date();
 		<p class="copyright">&copy; {today.getFullYear()} Mingtian Yang</p>
 		<div class="social-links">
 			<EmailReveal variant="icon" size={20} />
-			<a href="https://github.com/Morrow-Yang" target="_blank" title="GitHub">
+			<a href="https://github.com/Morrow-Yang" target="_blank" data-tip="My GitHub profile">
 				<span class="sr-only">Go to my GitHub</span>
 				<Icon name="github" size={20} />
 			</a>
@@ -62,3 +62,48 @@ const today = new Date();
 		}
 	}
 </style>
+
+<script is:inline>
+(function () {
+	var tip = document.createElement('div');
+	tip.className = 'tip-float';
+	document.body.appendChild(tip);
+	var GAP = 8;
+	var showing = false;
+
+	function show(el) {
+		var text = el.getAttribute('data-tip');
+		if (!text) return;
+		tip.textContent = text;
+		tip.classList.add('is-visible');
+		showing = true;
+		var r = el.getBoundingClientRect();
+		tip.style.left = '0';
+		tip.style.top = '0';
+		var tw = tip.offsetWidth;
+		var th = tip.offsetHeight;
+		var left = r.left + (r.width - tw) / 2;
+		var top = r.top - th - GAP;
+		if (top < 4) top = r.bottom + GAP;
+		if (left < 4) left = 4;
+		if (left + tw > window.innerWidth - 4) left = window.innerWidth - tw - 4;
+		tip.style.left = left + 'px';
+		tip.style.top = top + 'px';
+	}
+
+	function hide() {
+		tip.classList.remove('is-visible');
+		showing = false;
+	}
+
+	document.addEventListener('pointerenter', function (e) {
+		var el = e.target.closest('[data-tip]');
+		if (el) show(el);
+	}, true);
+
+	document.addEventListener('pointerleave', function (e) {
+		var el = e.target.closest('[data-tip]');
+		if (el && showing) hide();
+	}, true);
+})();
+</script>

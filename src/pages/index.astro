@@ -289,10 +289,17 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				text-decoration: none;
 				transition: color 0.15s ease, transform 0.15s ease;
 			}
-			.project-link:hover {
-				color: var(--accent);
-				background: transparent;
+			.project-link:hover,
+			a.project-link:hover {
+				color: var(--accent) !important;
+				background: transparent !important;
 				transform: translateY(-1px);
+			}
+			.arxiv-icon img {
+				transition: filter 0.15s ease;
+			}
+			.arxiv-icon:hover img {
+				filter: invert(27%) sepia(92%) saturate(1444%) hue-rotate(347deg) brightness(101%) contrast(105%);
 			}
 			.entry-title a {
 				color: inherit;
@@ -457,7 +464,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 		<Header />
 		<main class="about-layout">
 			<aside class="sidebar">
-				<div class="profile-frame" id="photo-frame" title="Click to shuffle">
+				<div class="profile-frame" id="photo-frame" title="Click to see another photo">
 					<img
 						id="profile-photo"
 						alt="Mingtian Yang portrait"
@@ -510,7 +517,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				<div class="side-label">Connect</div>
 				<div class="contact-mini">
 					<EmailReveal variant="pill" size={14} />
-					<a href="https://github.com/Morrow-Yang" target="_blank" title="GitHub">
+					<a href="https://github.com/Morrow-Yang" target="_blank" data-tip="My GitHub profile">
 						<Icon name="github" size={14} />
 						GitHub
 					</a>
@@ -518,7 +525,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 						href="https://pkuhub.cn/user/322"
 						target="_blank"
 						rel="noopener noreferrer"
-						title="Plib profile · requires PKU login"
+						data-tip="PKU book-sharing community"
 					>
 						<Icon name="book" size={14} />
 						Plib
@@ -527,7 +534,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 						href="https://www.xiaohongshu.com/user/profile/64f210140000000005001fa8"
 						target="_blank"
 						rel="noopener noreferrer"
-						title="RedNote"
+						data-tip="My RedNote profile"
 					>
 						<Icon name="xiaohongshu" size={14} />
 						RedNote
@@ -539,21 +546,21 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 				<div class="side-label">Education</div>
 				<div class="institution-badges">
-					<a href="https://www.pku.edu.cn" target="_blank" class="institution-badge">
+					<a href="https://www.pku.edu.cn" target="_blank" class="institution-badge" data-tip="Peking University homepage">
 						<img src="/pku-logo.svg" class="logo-img" alt="PKU seal" />
 						<div class="info">
 							<strong>Peking University</strong>
-							<span>B.S. Psychology</span>
+							<span>Psychology · Economics</span>
 						</div>
 					</a>
-					<a href="https://www.yale.edu" target="_blank" class="institution-badge">
+					<a href="https://www.yale.edu" target="_blank" class="institution-badge" data-tip="Yale University homepage">
 						<img src="/yale-logo.svg" class="logo-img" alt="Yale shield" />
 						<div class="info">
 							<strong>Yale University</strong>
 							<span>Summer Session</span>
 						</div>
 					</a>
-					<a href="https://www.ntu.edu.tw" target="_blank" class="institution-badge">
+					<a href="https://www.ntu.edu.tw" target="_blank" class="institution-badge" data-tip="National Taiwan University homepage">
 						<img src="/ntu-logo.png" class="logo-img" alt="NTU seal" />
 						<div class="info">
 							<strong>National Taiwan University</strong>
@@ -568,21 +575,22 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 					<h2>About</h2>
 					<p>
 						I am an undergraduate at
-						<a href="https://yuanpei.pku.edu.cn" target="_blank" rel="noopener noreferrer"
+						<a href="https://yuanpei.pku.edu.cn" target="_blank" rel="noopener noreferrer" data-tip="Yuanpei College homepage"
 							><strong>Yuanpei College</strong></a
-						>, <a href="https://pku.edu.cn" target="_blank" rel="noopener noreferrer"
+						>, <a href="https://pku.edu.cn" target="_blank" rel="noopener noreferrer" data-tip="Peking University homepage"
 							><strong>Peking University</strong></a
-						>, majoring in <strong>Psychology</strong> along an interdisciplinary course track
+						>, majoring in <strong>Psychology</strong> with a double major in <strong>Economics</strong>, along an interdisciplinary course track
 						<a
 							href="https://www.psy.pku.edu.cn/xwzx/tzgg/50132psy387146.htm"
 							target="_blank"
 							rel="noopener noreferrer"
+							data-tip="Course track announcement"
 							><strong>AI + Psychology and Cognitive Sciences</strong></a
 						>.
 					</p>
 					<p>
-						My ambition is to <strong>understand the mind</strong> — both biological and artificial —
-						with depth and care, and to treat <strong>investment</strong> as the lever that turns that
+						My ambition is to <strong>understand the mind</strong>, both biological and artificial
+						, and to treat <strong>investment</strong> as the lever that turns that
 						understanding into real-world incentive and impact. Psychology, AI, and Investment are the
 						three sides of how I want to think and act in the world.
 					</p>
@@ -596,12 +604,13 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 								<div class="entry-head">
 									<span class="entry-title">
 										<img src="/pku-logo.svg" class="entry-logo" alt="PKU seal" />
-										<a href="https://www.pku.edu.cn" target="_blank">Peking University</a>
+										<a href="https://www.pku.edu.cn" target="_blank" data-tip="Peking University homepage">Peking University</a>
 									</span>
 									<span class="entry-meta">2024.8 – Present</span>
 								</div>
 								<div class="entry-sub">
-									B.S. in Psychology · Course track: AI + Psychological and Cognitive Sciences
+									B.S. in Psychology & B.Econ. in Economics (Double Major) <br>
+									Course track: AI + Psychological and Cognitive Sciences
 								</div>
 							</div>
 						</li>
@@ -610,7 +619,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 								<div class="entry-head">
 									<span class="entry-title">
 										<img src="/yale-logo.svg" class="entry-logo" alt="Yale shield" />
-										<a href="https://summer.yale.edu" target="_blank">Yale University</a>
+										<a href="https://summer.yale.edu" target="_blank" data-tip="Yale Summer Session">Yale University</a>
 									</span>
 									<span class="entry-meta">2025.6 – 2025.8</span>
 								</div>
@@ -622,7 +631,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 								<div class="entry-head">
 									<span class="entry-title">
 										<img src="/ntu-logo.png" class="entry-logo" alt="NTU seal" />
-										<a href="https://www.ntu.edu.tw" target="_blank">National Taiwan University</a>
+										<a href="https://www.ntu.edu.tw" target="_blank" data-tip="NTU homepage">National Taiwan University</a>
 									</span>
 									<span class="entry-meta">2026.9 – 2026.12 <em>· upcoming</em></span>
 								</div>
@@ -651,10 +660,10 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 								</div>
 								<div class="entry-sub">
 									Supervised by
-									<a href="https://www.gsm.pku.edu.cn/faculty/ybai/" target="_blank"
+									<a href="https://www.gsm.pku.edu.cn/faculty/ybai/" target="_blank" data-tip="Faculty profile"
 										>Prof. Bai Yang (柏阳)</a
 									>, at
-									<a href="https://www.gsm.pku.edu.cn" target="_blank"
+									<a href="https://www.gsm.pku.edu.cn" target="_blank" data-tip="Guanghua School homepage"
 										>Guanghua School of Management, Peking University</a
 									>. Marketing and organizational psychology meta-analysis and a project using LLMs to
 									annotate startup fundraising documents.
@@ -669,12 +678,12 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 								</div>
 								<div class="entry-sub">
 									Supervised by
-									<a href="https://ypeng.org" target="_blank">Prof. Peng Yujia (彭玉佳)</a>, at
-									<a href="https://www.psy.pku.edu.cn" target="_blank"
+									<a href="https://ypeng.org" target="_blank" data-tip="Personal website">Prof. Peng Yujia (彭玉佳)</a>, at
+									<a href="https://www.psy.pku.edu.cn" target="_blank" data-tip="School homepage"
 										>School of Psychological and Cognitive Sciences</a
 									>
 									and
-									<a href="https://www.ai.pku.edu.cn" target="_blank">Institute for AI, Peking University</a
+									<a href="https://www.ai.pku.edu.cn" target="_blank" data-tip="Institute homepage">Institute for AI, Peking University</a
 									>. Affective computing research using behavioral experiments and computational
 									modeling.
 								</div>
@@ -697,8 +706,8 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 												target="_blank"
 												rel="noopener noreferrer"
 												class="project-link"
-												title="GitHub repository"
-												aria-label="AutoSci GitHub repository"
+												data-tip="Source code"
+												aria-label="AutoSci source code on GitHub"
 											>
 												<Icon name="github" size={14} />
 											</a>
@@ -706,9 +715,9 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 												href="https://arxiv.org/abs/2605.31468"
 												target="_blank"
 												rel="noopener noreferrer"
-												class="project-link"
-												title="arXiv paper"
-												aria-label="AutoSci arXiv paper"
+												class="project-link arxiv-icon"
+												data-tip="Read the paper"
+												aria-label="AutoSci paper on arXiv"
 											>
 												<img src="/arxiv.svg" width="14" height="14" alt="" aria-hidden="true" />
 											</a>
@@ -722,13 +731,13 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 								</div>
 								<div class="entry-sub">
 									Previously ΩmegaWiki. A <strong>memory-centric agentic system for the full scientific research lifecycle</strong>
-									built by <a href="http://pkudair.site/#/" target="_blank" rel="noopener noreferrer"
+									built by <a href="http://pkudair.site/#/" target="_blank" rel="noopener noreferrer" data-tip="DAIR Lab homepage"
 										>DAIR Lab</a
-									> at <a href="http://cs.pku.edu.cn" target="_blank" rel="noopener noreferrer"
+									> at <a href="http://cs.pku.edu.cn" target="_blank" rel="noopener noreferrer" data-tip="CS School homepage"
 										>School of Computer Science, Peking University</a
-									>, inspired by <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f" target="_blank" rel="noopener noreferrer"
+									>, inspired by <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f" target="_blank" rel="noopener noreferrer" data-tip="Karpathy's original Gist"
 										>Karpathy's LLM-wiki vision</a
-									>. Four coordinated modules — SciMem (schema-governed research memory), SciFlow (harness-based lifecycle execution with 30+ skills across Literature–Ideation–Experiment–Writing–Rebuttal), SciDAG (DAG-shaped multi-agent augmentation), and SciEvolve (full-system self-evolution). I built the <strong>Writing</strong> engine and <strong>poster/slide generator</strong> within SciFlow, and produced the <a href="https://www.bilibili.com/video/BV19gVg6pEk6/" target="_blank" rel="noopener noreferrer"
+									>. Four coordinated modules — SciMem (schema-governed research memory), SciFlow (harness-based lifecycle execution with 30+ skills across Literature–Ideation–Experiment–Writing–Rebuttal), SciDAG (DAG-shaped multi-agent augmentation), and SciEvolve (full-system self-evolution). I built the <strong>Writing</strong> engine and <strong>poster/slide generator</strong> within SciFlow, and produced the <a href="https://www.bilibili.com/video/BV19gVg6pEk6/" target="_blank" rel="noopener noreferrer" data-tip="Watch on Bilibili"
 										>promotional video</a
 									>.
 								</div>
@@ -757,11 +766,11 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 					<p>
 						I warmly welcome new friends. Besides discussing study, research, work, and other things
 						that might make us anxious, feel free to chat with me about your hobbies. Sharing the same
-						hobbies makes chatting more enjoyable. You can visit this <a href="/blog/00/">page</a> (written
+						hobbies makes chatting more enjoyable. You can visit this <a href="/blog/00/" data-tip="About me in Chinese">page</a> (written
 						in my native language, <strong>Chinese</strong>) to learn more about me if you're interested.
 					</p>
 					<div class="clustrmaps-wrap">
-						<a href="https://info.flagcounter.com/VTuj" target="_blank" rel="noopener noreferrer">
+						<a href="https://info.flagcounter.com/VTuj" target="_blank" rel="noopener noreferrer" data-tip="Visitor statistics">
 							<img
 								src="https://s01.flagcounter.com/map/VTuj/size_s/txt_000000/border_CCCCCC/pageviews_1/viewers_0/flags_0/"
 								alt="Flag Counter"

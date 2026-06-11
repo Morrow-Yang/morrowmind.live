@@ -250,3 +250,27 @@ hr {
 	background: var(--ink);
 	color: var(--bg);
 }
+
+/* --- Floating tooltip (JS-driven, see inline script) --- */
+.tip-float {
+	position: fixed;
+	background: var(--ink);
+	color: var(--bg);
+	font-family: var(--font-mono);
+	font-size: 0.68rem;
+	font-weight: 400;
+	padding: 0.3em 0.6em;
+	white-space: nowrap;
+	border-radius: 3px;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+	pointer-events: none;
+	z-index: 9999;
+	max-width: 280px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	opacity: 0;
+	transition: opacity 0.12s ease;
+}
+.tip-float.is-visible {
+	opacity: 1;
+}

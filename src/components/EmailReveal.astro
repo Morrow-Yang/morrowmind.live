@@ -10,7 +10,7 @@ const { variant = 'icon', size = 22 } = Astro.props;
 ---
 
 <span class:list={['email-reveal', `email-reveal--${variant}`]}>
-	<button type="button" class="email-trigger" aria-label="Reveal email address" data-email-trigger>
+	<button type="button" class="email-trigger" aria-label="Reveal email address" data-email-trigger data-tip="Reveal email">
 		<Icon name="email" size={size} />
 		{variant === 'pill' && <span class="label">Email</span>}
 	</button>
