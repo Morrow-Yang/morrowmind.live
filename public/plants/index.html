@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>种植基地植物百科</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f7f0; color: #333; }
+
+/* Nav */
+nav { position: sticky; top: 0; z-index: 100; background: #2d5016; padding: 0; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+nav .inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
+nav h1 { color: #fff; font-size: 1.3em; padding: 14px 0; white-space: nowrap; }
+nav .tabs { display: flex; gap: 4px; }
+nav .tabs button { background: none; border: none; color: rgba(255,255,255,.7); font-size: .95em; padding: 14px 16px; cursor: pointer; border-bottom: 3px solid transparent; transition: all .2s; }
+nav .tabs button:hover { color: #fff; background: rgba(255,255,255,.05); }
+nav .tabs button.active { color: #fff; border-bottom-color: #8fc862; font-weight: 600; }
+
+/* Page sections */
+.page { display: none; max-width: 1200px; margin: 0 auto; padding: 24px 20px 60px; }
+.page.active { display: block; }
+
+/* Encyclopedia */
+.family-section { margin-bottom: 40px; }
+.family-title { font-size: 1.4em; color: #2d5016; border-left: 4px solid #6aab2e; padding-left: 12px; margin-bottom: 16px; }
+.plant-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.plant-card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.08); transition: transform .2s, box-shadow .2s; cursor: pointer; }
+.plant-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+.plant-card img { width: 100%; height: 220px; object-fit: cover; }
+.plant-card .info { padding: 14px 16px; }
+.plant-card .name { font-size: 1.2em; font-weight: 700; color: #2d5016; }
+.plant-card .family-tag { display: inline-block; background: #e8f5d8; color: #4a7c1f; font-size: .8em; padding: 2px 8px; border-radius: 10px; margin-top: 4px; }
+.plant-card .desc { font-size: .9em; color: #555; margin-top: 8px; line-height: 1.6; }
+.plant-card .features { margin-top: 8px; font-size: .82em; color: #777; }
+.plant-card .features span { display: inline-block; background: #f0f0f0; padding: 2px 6px; border-radius: 4px; margin: 2px 4px 2px 0; }
+
+/* Search & Filter */
+.controls { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; align-items: center; }
+.controls input { flex: 1; min-width: 200px; padding: 10px 16px; border: 2px solid #ddd; border-radius: 8px; font-size: 1em; outline: none; transition: border-color .2s; }
+.controls input:focus { border-color: #6aab2e; }
+.filter-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.filter-chips button { padding: 6px 14px; border: 1.5px solid #ccc; border-radius: 20px; background: #fff; cursor: pointer; font-size: .85em; transition: all .2s; }
+.filter-chips button:hover { border-color: #6aab2e; }
+.filter-chips button.active { background: #6aab2e; color: #fff; border-color: #6aab2e; }
+
+/* Modal */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 200; justify-content: center; align-items: center; padding: 20px; }
+.modal-overlay.show { display: flex; }
+.modal { background: #fff; border-radius: 16px; max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto; }
+.modal img { width: 100%; height: 300px; object-fit: cover; border-radius: 16px 16px 0 0; }
+.modal .body { padding: 24px; }
+.modal .body h2 { color: #2d5016; margin-bottom: 4px; }
+.modal .body .family-tag { display: inline-block; background: #e8f5d8; color: #4a7c1f; font-size: .85em; padding: 3px 10px; border-radius: 10px; margin-bottom: 12px; }
+.modal .body p { line-height: 1.8; color: #444; margin-bottom: 10px; }
+.modal .body .detail-label { font-weight: 600; color: #2d5016; }
+.modal .close-btn { position: absolute; top: 12px; right: 16px; background: rgba(0,0,0,.5); color: #fff; border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 1.2em; cursor: pointer; }
+
+/* Quiz */
+.quiz-container { max-width: 700px; margin: 0 auto; }
+.quiz-header { text-align: center; margin-bottom: 30px; }
+.quiz-header h2 { color: #2d5016; font-size: 1.6em; }
+.quiz-header p { color: #666; margin-top: 6px; }
+.quiz-score { display: flex; justify-content: center; gap: 30px; margin: 16px 0; }
+.quiz-score .stat { text-align: center; }
+.quiz-score .stat .num { font-size: 2em; font-weight: 700; }
+.quiz-score .stat .label { font-size: .85em; color: #888; }
+.stat-correct .num { color: #4caf50; }
+.stat-wrong .num { color: #e53935; }
+.stat-total .num { color: #2d5016; }
+.quiz-card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+.quiz-card img { width: 100%; height: 320px; object-fit: cover; border-radius: 12px; margin-bottom: 20px; }
+.quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.quiz-options button { padding: 14px; border: 2px solid #ddd; border-radius: 10px; background: #fff; font-size: 1em; cursor: pointer; transition: all .15s; }
+.quiz-options button:hover:not(:disabled) { border-color: #6aab2e; background: #f5fbe8; }
+.quiz-options button.correct { background: #e8f5e9; border-color: #4caf50; color: #2e7d32; }
+.quiz-options button.wrong { background: #fde; border-color: #e53935; color: #c62828; }
+.quiz-options button:disabled { cursor: default; opacity: .85; }
+.quiz-next { display: none; margin: 20px auto 0; padding: 12px 36px; background: #6aab2e; color: #fff; border: none; border-radius: 10px; font-size: 1em; cursor: pointer; }
+.quiz-next:hover { background: #5a9425; }
+.quiz-mode-select { display: flex; gap: 12px; justify-content: center; margin: 16px 0 20px; }
+.quiz-mode-select button { padding: 8px 20px; border: 2px solid #6aab2e; border-radius: 8px; background: #fff; color: #6aab2e; cursor: pointer; font-size: .9em; }
+.quiz-mode-select button.active { background: #6aab2e; color: #fff; }
+.quiz-answer-info { margin-top: 12px; padding: 12px; background: #f5fbe8; border-radius: 8px; display: none; font-size: .9em; color: #444; line-height: 1.6; }
+
+/* Flashcard */
+.flash-container { max-width: 550px; margin: 0 auto; text-align: center; }
+.flash-header h2 { color: #2d5016; font-size: 1.6em; margin-bottom: 6px; }
+.flash-progress { color: #888; margin-bottom: 20px; }
+.flash-card-wrapper { perspective: 1000px; margin-bottom: 24px; }
+.flash-card { width: 100%; min-height: 420px; position: relative; transition: transform .6s; transform-style: preserve-3d; cursor: pointer; }
+.flash-card.flipped { transform: rotateY(180deg); }
+.flash-front, .flash-back { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 16px; background: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.1); display: flex; flex-direction: column; overflow: hidden; }
+.flash-back { transform: rotateY(180deg); }
+.flash-front img { width: 100%; height: 300px; object-fit: cover; }
+.flash-front .hint { padding: 20px; font-size: 1.1em; color: #888; }
+.flash-back .back-content { padding: 24px; text-align: left; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.flash-back h3 { font-size: 1.6em; color: #2d5016; margin-bottom: 4px; }
+.flash-back .flash-family { color: #6aab2e; margin-bottom: 12px; font-size: .95em; }
+.flash-back p { color: #555; line-height: 1.7; font-size: .95em; }
+.flash-controls { display: flex; gap: 12px; justify-content: center; }
+.flash-controls button { padding: 12px 28px; border: none; border-radius: 10px; font-size: 1em; cursor: pointer; }
+.flash-btn-know { background: #e8f5e9; color: #2e7d32; }
+.flash-btn-dunno { background: #fde; color: #c62828; }
+.flash-btn-prev, .flash-btn-next { background: #e8e8e8; color: #555; }
+.flash-btn-know:hover { background: #c8e6c9; }
+.flash-btn-dunno:hover { background: #fcc; }
+.flash-btn-prev:hover, .flash-btn-next:hover { background: #ddd; }
+.flash-shuffle { margin-bottom: 16px; }
+.flash-shuffle button { padding: 8px 20px; border: 1.5px solid #6aab2e; border-radius: 8px; background: #fff; color: #6aab2e; cursor: pointer; }
+.flash-shuffle button:hover { background: #f5fbe8; }
+.flash-done { padding: 40px; text-align: center; }
+.flash-done h3 { color: #2d5016; font-size: 1.4em; margin-bottom: 10px; }
+.flash-done button { margin-top: 16px; padding: 10px 24px; background: #6aab2e; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+
+/* Match game */
+.match-container { max-width: 800px; margin: 0 auto; }
+.match-header { text-align: center; margin-bottom: 20px; }
+.match-header h2 { color: #2d5016; }
+.match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.match-col h3 { text-align: center; color: #555; margin-bottom: 12px; }
+.match-item { padding: 12px 16px; margin-bottom: 8px; background: #fff; border: 2px solid #ddd; border-radius: 10px; cursor: pointer; transition: all .2s; text-align: center; }
+.match-item:hover { border-color: #6aab2e; }
+.match-item.selected { border-color: #6aab2e; background: #f5fbe8; }
+.match-item.matched { border-color: #4caf50; background: #e8f5e9; opacity: .7; cursor: default; }
+.match-item.wrong-flash { border-color: #e53935; background: #fde; }
+.match-item img { width: 100%; height: 100px; object-fit: cover; border-radius: 6px; }
+.match-score { text-align: center; margin: 16px 0; color: #666; }
+.match-restart { display: block; margin: 20px auto; padding: 10px 24px; background: #6aab2e; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+
+/* Responsive */
+@media (max-width: 600px) {
+  nav .inner { flex-direction: column; padding: 10px; gap: 4px; }
+  nav h1 { font-size: 1.1em; padding: 8px 0 0; }
+  nav .tabs button { padding: 8px 10px; font-size: .85em; }
+  .plant-grid { grid-template-columns: 1fr; }
+  .quiz-options { grid-template-columns: 1fr; }
+  .quiz-card img { height: 220px; }
+  .flash-card { min-height: 360px; }
+  .flash-front img { height: 240px; }
+  .match-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="inner">
+    <h1>种植基地植物百科</h1>
+    <div class="tabs">
+      <button class="active" onclick="switchPage('encyclopedia')">图鉴</button>
+      <button onclick="switchPage('quiz')">小测</button>
+      <button onclick="switchPage('flashcard')">卡片</button>
+      <button onclick="switchPage('match')">连线</button>
+    </div>
+  </div>
+</nav>
+
+<!-- Encyclopedia -->
+<div id="page-encyclopedia" class="page active">
+  <div class="controls">
+    <input type="text" id="searchInput" placeholder="搜索植物名称、科名或用途..." oninput="filterPlants()">
+  </div>
+  <div class="filter-chips" id="familyFilter"></div>
+  <div id="plantList"></div>
+</div>
+
+<!-- Quiz -->
+<div id="page-quiz" class="page">
+  <div class="quiz-container">
+    <div class="quiz-header">
+      <h2>植物辨认小测</h2>
+      <p>看图识别植物，为明天的端午斗草做准备</p>
+      <div class="quiz-mode-select">
+        <button class="active" onclick="setQuizMode('name')">猜植物名</button>
+        <button onclick="setQuizMode('family')">猜科名</button>
+      </div>
+      <div class="quiz-score">
+        <div class="stat stat-correct"><div class="num" id="qCorrect">0</div><div class="label">正确</div></div>
+        <div class="stat stat-wrong"><div class="num" id="qWrong">0</div><div class="label">错误</div></div>
+        <div class="stat stat-total"><div class="num" id="qTotal">0</div><div class="label">总题数</div></div>
+      </div>
+    </div>
+    <div class="quiz-card">
+      <img id="quizImg" src="" alt="quiz plant">
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="quiz-answer-info" id="quizAnswerInfo"></div>
+      <button class="quiz-next" id="quizNext" onclick="nextQuiz()">下一题</button>
+    </div>
+  </div>
+</div>
+
+<!-- Flashcard -->
+<div id="page-flashcard" class="page">
+  <div class="flash-container">
+    <div class="flash-header">
+      <h2>记忆卡片</h2>
+      <p>点击卡片翻转查看答案</p>
+    </div>
+    <div class="flash-shuffle"><button onclick="shuffleFlash()">打乱顺序</button></div>
+    <div class="flash-progress" id="flashProgress">1 / 40</div>
+    <div class="flash-card-wrapper">
+      <div class="flash-card" id="flashCard" onclick="flipCard()">
+        <div class="flash-front">
+          <img id="flashImg" src="" alt="">
+          <div class="hint">点击翻转查看答案</div>
+        </div>
+        <div class="flash-back">
+          <div class="back-content">
+            <h3 id="flashName"></h3>
+            <div class="flash-family" id="flashFamily"></div>
+            <p id="flashDesc"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="flash-controls">
+      <button class="flash-btn-prev" onclick="flashNav(-1)">上一张</button>
+      <button class="flash-btn-dunno" onclick="flashMark(false)">不认识</button>
+      <button class="flash-btn-know" onclick="flashMark(true)">认识</button>
+      <button class="flash-btn-next" onclick="flashNav(1)">下一张</button>
+    </div>
+    <div class="flash-done" id="flashDone" style="display:none;">
+      <h3>全部复习完毕</h3>
+      <p id="flashResult"></p>
+      <button onclick="resetFlash()">重新开始</button>
+      <button onclick="reviewWrong()" style="margin-left:8px;background:#e53935;">只复习不认识的</button>
+    </div>
+  </div>
+</div>
+
+<!-- Match game -->
+<div id="page-match" class="page">
+  <div class="match-container">
+    <div class="match-header">
+      <h2>图名连线</h2>
+      <p>点击左边的图片，再点击右边对应的名称</p>
+      <div class="match-score" id="matchScore">已配对: 0 / 6</div>
+    </div>
+    <div class="match-grid" id="matchGrid"></div>
+    <button class="match-restart" onclick="initMatch()">换一批</button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal" style="position:relative;">
+    <button class="close-btn" onclick="closeModal()">&times;</button>
+    <img id="modalImg" src="" alt="">
+    <div class="body">
+      <h2 id="modalName"></h2>
+      <div class="family-tag" id="modalFamily"></div>
+      <p id="modalDesc"></p>
+      <p id="modalUse"></p>
+      <p id="modalTip"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+const plants = [
+  // 葫芦科（瓜科）
+  { name:"南瓜", family:"葫芦科（瓜科）", img:"images/plant-002.jpg",
+    desc:"一年生蔓性草本，叶片大而圆，有明显的心形基部。和黄瓜、西瓜、丝瓜是一家子。",
+    use:"果实可食用，嫩叶和花也能吃。南瓜籽可以炒着当零食。",
+    tip:"辨认要点：叶片大、圆、厚实，有粗糙手感，茎有棱角。与黄瓜叶相比更圆更大。",
+    features:["蔓生","可食用","夏季"] },
+  { name:"黄瓜", family:"葫芦科（瓜科）", img:"images/plant-003.jpg",
+    desc:"一年生攀援草本，叶片掌状，有5个浅裂。和南瓜、西瓜都是葫芦科亲戚。",
+    use:"果实可生吃可凉拌，是夏天最常见的蔬菜之一。",
+    tip:"辨认要点：叶子五角形，比南瓜叶小且薄，有小刺毛，茎上有卷须。",
+    features:["攀援","可食用","夏季"] },
+  { name:"西瓜", family:"葫芦科（瓜科）", img:"images/plant-001.jpg",
+    desc:"一年生蔓生草本，叶片深裂成羽毛状，与其他瓜类的掌状叶明显不同。",
+    use:"夏天消暑必备水果，果皮可以做菜（西瓜翠衣）。",
+    tip:"辨认要点：叶片深裂呈羽状，像是被剪过一样，在瓜科里非常独特。",
+    features:["蔓生","水果","夏季"] },
+  { name:"丝瓜", family:"葫芦科（瓜科）", img:"images/plant-000.jpg",
+    desc:"一年生攀援草本，叶片掌状，通常5-7裂，比黄瓜叶更大。用竹竿搭架子向上攀爬。",
+    use:"嫩果可做菜，老果晒干可做丝瓜络（天然搓澡布）。丝瓜水可护肤。",
+    tip:"辨认要点：叶子五角到七角形，比黄瓜叶大，看起来更像枫叶的形状。",
+    features:["攀援","可食用","夏季"] },
+  // 茄科
+  { name:"辣椒", family:"茄科", img:"images/plant-008.jpg",
+    desc:"一年生草本，和西红柿、茄子、土豆竟然是一家人——都是茄科。连枸杞和龙葵也是远亲。",
+    use:"调味料，富含维生素C。辣椒素可以促进食欲。",
+    tip:"辨认要点：叶子卵形、光滑，枝条分叉处常挂着朝上或朝下的小辣椒。",
+    features:["可食用","调味","一年生"] },
+  { name:"龙葵", family:"茄科", img:"images/plant-009.jpg",
+    desc:"一年生草本，民间俗称\"黑天天\"。全株有毒，但在民间有药用传统。是茄科的\"野孩子\"。",
+    use:"全草入药，清热解毒。成熟黑色浆果在一些地方被小孩当零食（需谨慎）。",
+    tip:"辨认要点：叶子卵形，边缘有不规则的波浪形齿，小白花，黑色小浆果成串。",
+    features:["野生","药用","有毒"] },
+  { name:"枸杞", family:"茄科", img:"images/plant-007.jpg",
+    desc:"多年生落叶灌木，没错，枸杞居然是茄科的！和辣椒、西红柿是亲戚。",
+    use:"果实（枸杞子）是经典的滋补中药材，可泡水、煲汤、泡酒。嫩叶可做枸杞芽茶。",
+    tip:"辨认要点：灌木，枝条细长有刺，叶子小而椭圆，叶片上常有虫斑。",
+    features:["灌木","药用","多年生"] },
+  { name:"茄子", family:"茄科", img:"images/plant-004.jpg",
+    desc:"一年生草本，茄科的代表成员。叶子大而厚，茎和叶脉常带紫色。",
+    use:"常见蔬菜，可炒、烤、蒸、炸。中医认为茄子性凉，清热消肿。",
+    tip:"辨认要点：整株较粗壮，叶子大而有灰白色绒毛，茎常呈紫色，叶脉明显。",
+    features:["可食用","一年生","夏季"] },
+  { name:"西红柿", family:"茄科", img:"images/plant-006.jpg",
+    desc:"一年生草本，学名番茄，茄科明星成员。到底是水果还是蔬菜，至今争论不休。",
+    use:"可生吃可做菜，番茄炒蛋是国民菜。富含番茄红素，抗氧化。",
+    tip:"辨认要点：叶子是奇数羽状复叶，有浓烈的\"番茄味\"，茎上有粘毛，青色果实成串。",
+    features:["可食用","一年生","夏季"] },
+  { name:"土豆", family:"茄科", img:"images/plant-005.jpg",
+    desc:"多年生草本（栽培为一年生），学名马铃薯。地上部分有毒（含龙葵素），我们吃的是地下块茎。",
+    use:"世界第四大粮食作物，薯条、薯片、土豆泥……用途极广。",
+    tip:"辨认要点：羽状复叶，小叶大小不等间隔排列，叶面微皱，与番茄叶相似但更整齐。",
+    features:["粮食","一年生","块茎"] },
+  // 豆科
+  { name:"国槐", family:"豆科", img:"images/plant-012.jpg",
+    desc:"落叶乔木，北京的市树之一。没想到吧，高大的国槐居然和豌豆、菜豆是一家人——都是豆科！",
+    use:"花蕾（槐米）可入药，有凉血止血的功效。槐花可做槐花饼、槐花蜜。",
+    tip:"辨认要点：奇数羽状复叶，小叶7-17枚，卵形，对生。树冠圆而茂密。",
+    features:["乔木","药用","多年生"] },
+  { name:"菜豆", family:"豆科", img:"images/plant-010.jpg",
+    desc:"一年生缠绕草本，就是我们常吃的四季豆/芸豆。豆科植物的根上有根瘤菌，能固氮肥土。",
+    use:"嫩荚是常见蔬菜，干豆也可食用。注意必须煮熟，生食有毒！",
+    tip:"辨认要点：三出复叶（每片叶由3小叶组成），缠绕攀援，白色或紫色蝶形花。",
+    features:["攀援","可食用","一年生"] },
+  { name:"豌豆", family:"豆科", img:"images/plant-011.jpg",
+    desc:"一年生攀援草本，孟德尔用它发现了遗传学定律。叶子顶端的卷须很有特色。",
+    use:"嫩豆可食，豌豆苗是火锅好搭档。豌豆黄是北京传统小吃。",
+    tip:"辨认要点：偶数羽状复叶，顶端有分枝的卷须，小叶圆润。叶子上常有白粉。",
+    features:["攀援","可食用","一年生"] },
+  // 菊科
+  { name:"莴苣", family:"菊科", img:"images/plant-016.jpg",
+    desc:"一/二年生草本，叶用莴苣俗称生菜，茎用莴苣就是莴笋。竟然是菊科的，和向日葵是亲戚。",
+    use:"生菜可以直接吃，莴笋可炒可拌。富含叶酸。",
+    tip:"辨认要点：叶子大而皱缩，呈长椭圆形，边缘有波浪状褶皱，浅绿色，质地柔软。",
+    features:["可食用","一/二年生"] },
+  { name:"向日葵", family:"菊科", img:"images/plant-017.jpg",
+    desc:"一年生草本，花盘会跟着太阳转（仅限花蕾期）。菊科中的巨人，可达2-3米高。",
+    use:"葵花籽是常见零食，也是重要的油料作物（葵花籽油）。",
+    tip:"辨认要点：高大，叶子心形、粗糙，巨大的黄色头状花序，这个不太会认错。",
+    features:["油料","一年生","高大"] },
+  { name:"菊芋", family:"菊科", img:"images/plant-014.jpg",
+    desc:"多年生草本，俗称洋姜。虽然叫\"姜\"，但和生姜毫无关系，其实是菊科的，和向日葵是近亲。",
+    use:"地下块茎可食用，口感脆嫩，可腌制、炒食。富含菊糖，适合糖尿病人食用。",
+    tip:"辨认要点：茎直立，高1-3米，叶子对生或互生，卵形，粗糙，像小号的向日葵叶。",
+    features:["可食用","多年生","块茎"] },
+  { name:"马兰头", family:"菊科", img:"images/plant-013.jpg",
+    desc:"多年生草本，江浙一带的野菜明星。春天的马兰头拌香干是经典凉菜。",
+    use:"嫩叶可食，清热解毒利湿。民间有\"三月三，马兰头当灵丹\"的说法。",
+    tip:"辨认要点：叶子倒卵形至椭圆形，边缘有粗锯齿，叶片相对较小，成片生长。",
+    features:["野菜","药用","多年生"] },
+  { name:"红花", family:"菊科", img:"images/plant-015.jpg",
+    desc:"一年生草本，又名草红花。不要和藏红花（鸢尾科）搞混——藏红花贵得多！",
+    use:"花瓣入药，活血化瘀。红花油就是从它提取的。也是天然染料和食用色素。",
+    tip:"辨认要点：橙红色的头状花序，像一个小毛球，外面有刺状的总苞片包裹。",
+    features:["药用","染料","一年生"] },
+  // 禾本科
+  { name:"玉米", family:"禾本科", img:"images/plant-018.jpg",
+    desc:"一年生草本，禾本科C4植物，光合效率很高。和高粱、水稻、小麦都是禾本科亲戚。",
+    use:"重要粮食作物，可煮可烤，还能做爆米花、玉米油、玉米淀粉。",
+    tip:"辨认要点：高大（1-3米），宽大的带状叶片，茎粗壮实心，顶部有雄穗（天花）。",
+    features:["粮食","一年生","高大"] },
+  { name:"高粱", family:"禾本科", img:"images/plant-019.jpg",
+    desc:"一年生草本，和玉米一样是禾本科C4植物。北方传统粮食作物。",
+    use:"可酿酒（茅台、汾酒都用高粱），做饴糖、醋，秸秆可编席子。",
+    tip:"辨认要点：与玉米相似但茎更细，叶更窄，穗在顶部呈圆锥形（玉米的穗在侧面）。",
+    features:["粮食","酿酒","一年生"] },
+  // 鸭跖草科
+  { name:"鸭跖草", family:"鸭跖草科", img:"images/plant-020.jpg",
+    desc:"一年生草本，俗名很形象——鸭子脚趾旁边的草。蓝色的小花很漂亮，只开半天就谢了。",
+    use:"全草入药，清热解毒、利尿消肿。民间常用来治感冒发烧。",
+    tip:"辨认要点：叶子披针形，互生，叶鞘抱茎，茎节处能生根，匍匐生长。",
+    features:["野生","药用","一年生"] },
+  // 蔷薇科
+  { name:"玫瑰", family:"蔷薇科", img:"images/plant-021.jpg",
+    desc:"落叶灌木，蔷薇科蔷薇属。真正的玫瑰叶片有明显的皱褶，和月季其实是不同的植物。",
+    use:"花可食用、泡茶、提取精油。花店卖的\"玫瑰\"其实大多是月季。",
+    tip:"辨认要点：叶面有深深的皱纹（凹凸不平），刺密而小，小叶5-9片。与月季的区别在于叶面皱缩。",
+    features:["灌木","花卉","观赏"] },
+  { name:"月季", family:"蔷薇科", img:"images/plant-023.jpg",
+    desc:"常绿/半常绿灌木，蔷薇科。月月开花所以叫月季，花店的\"玫瑰\"其实基本都是月季品种。",
+    use:"园林绿化和切花的主力军。也可提取精油、制作花茶。",
+    tip:"辨认要点：叶面光滑有光泽（不皱），小叶通常3-5片，刺大而少，花大且颜色丰富。",
+    features:["灌木","花卉","四季开花"] },
+  // 石蒜科
+  { name:"葱", family:"石蒜科", img:"images/plant-024.jpg",
+    desc:"多年生草本，石蒜科葱属。是的，葱和大蒜、韭菜都是石蒜科的，不是百合科了（最新分类）。",
+    use:"最基础的调味蔬菜，葱姜蒜是中餐的灵魂三件套。",
+    tip:"辨认要点：叶子中空的圆管状，横切面是圆形。和韭菜的区别：葱叶圆管中空，韭菜叶扁平实心。",
+    features:["调味","多年生","鳞茎"] },
+  { name:"韭菜", family:"石蒜科", img:"images/plant-025.jpg",
+    desc:"多年生草本，石蒜科葱属，和葱是近亲。割了一茬又长一茬，生命力极强。",
+    use:"韭菜炒蛋、韭菜饺子都是经典美食。民间还用来外敷跌打损伤。",
+    tip:"辨认要点：叶子扁平、实心、狭长如带状。和葱的区别：韭菜叶扁，葱叶圆管。",
+    features:["可食用","多年生","鳞茎"] },
+  { name:"风雨兰", family:"石蒜科", img:"images/plant-026.jpg",
+    desc:"多年生草本，石蒜科。因为常在大雨后突然开花而得名，像是被雨唤醒了一样。",
+    use:"主要作为观赏植物，花色有白、粉、黄等。适合阳台和花盆种植。",
+    tip:"辨认要点：叶子线形、扁平如韭菜，但通常种在花盆里。从鳞茎中抽出单朵花。",
+    features:["观赏","多年生","鳞茎"] },
+  // 唇形科
+  { name:"紫苏", family:"唇形科", img:"images/plant-028.jpg",
+    desc:"一年生草本，唇形科。茎方形是唇形科的共同特征。叶子两面颜色不同，正面绿/紫背面紫。",
+    use:"做日料刺身的配叶，煮鱼去腥，泡紫苏水可解表散寒。紫苏籽可榨油。",
+    tip:"辨认要点：叶子有锯齿，叶面紫绿相间，有独特的芳香气味，茎是方形的。",
+    features:["调味","药用","芳香"] },
+  { name:"荆芥", family:"唇形科", img:"images/plant-027.jpg",
+    desc:"一年生草本，唇形科。北方人吃凉面经常配它，河南人尤其爱吃。",
+    use:"嫩茎叶是调味蔬菜（尤其在河南很受欢迎），全草入药可祛风解表。",
+    tip:"辨认要点：叶子对生，卵形，边缘有锯齿，茎方形。搓一搓有清凉芳香。",
+    features:["调味","药用","芳香"] },
+  { name:"薄荷", family:"唇形科", img:"images/plant-029.jpg",
+    desc:"多年生草本，唇形科，最容易辨认的香草之一。和紫苏、荆芥同科，都有方形茎和芳香。",
+    use:"泡茶、调味、制作薄荷糖/口香糖。薄荷油清凉消炎。",
+    tip:"辨认要点：叶对生，边缘锯齿明显，叶脉下凹呈网状，揉搓有强烈的清凉薄荷味。",
+    features:["调味","药用","芳香"] },
+  // 桑科
+  { name:"桑", family:"桑科", img:"images/plant-030.jpg",
+    desc:"落叶乔木，桑科桑属。和无花果、构树是亲戚。中国养蚕历史几千年，蚕吃的就是桑叶。",
+    use:"桑叶养蚕、入药（清肝明目），桑葚可食用，桑树皮可造纸。",
+    tip:"辨认要点：叶子卵形，边缘有锯齿，同一棵树上叶形可能不同（有的有裂，有的没有）。",
+    features:["乔木","药用","经济作物"] },
+  { name:"无花果", family:"桑科", img:"images/plant-031.jpg",
+    desc:"落叶小乔木，桑科。其实它是有花的，只是花藏在果实（花托）里面看不到。",
+    use:"果实可鲜食或制果干。润肠通便，清热消肿。",
+    tip:"辨认要点：叶子大而厚，掌状3-5裂，像一个大手掌，叶面粗糙，在桑科中非常好辨认。",
+    features:["果树","可食用","落叶"] },
+  { name:"构", family:"桑科", img:"images/plant-032.jpg",
+    desc:"落叶乔木，桑科。全名构树，俗称楮树。果实像红色的毛球，生命力极强，在城市里常见野生。",
+    use:"树皮是造纸原料（古代造的\"楮纸\"），果实可入药，嫩叶可喂猪。",
+    tip:"辨认要点：叶面粗糙如砂纸，叶缘有粗锯齿，叶形多变（有的有深裂），对生。",
+    features:["乔木","野生","多年生"] },
+  // 芸香科
+  { name:"花椒", family:"芸香科", img:"images/plant-033.jpg",
+    desc:"落叶小乔木/灌木，芸香科（和柑橘是亲戚！）。枝上有短刺，叶子搓一搓有强烈的麻香味。",
+    use:"果实是重要的调味料（麻味来源）。花椒油、藤椒油是川菜灵魂。花椒还可以驱虫。",
+    tip:"辨认要点：奇数羽状复叶，小叶边缘有锯齿，叶轴有窄翅，枝上有刺，全株有浓烈香味。",
+    features:["调味","灌木/小乔木","芳香"] },
+  // 楝科
+  { name:"香椿", family:"楝科", img:"images/plant-034.jpg",
+    desc:"落叶乔木，楝科。春天的嫩芽是名贵时令蔬菜，\"香椿自由\"曾是网络热词。和臭椿很像但不同科。",
+    use:"嫩芽炒蛋、拌豆腐是经典吃法。注意要焯水去亚硝酸盐。",
+    tip:"辨认要点：偶数羽状复叶，小叶对生，搓叶子有特殊香味（区别于臭椿的臭味）。树皮纵裂。",
+    features:["乔木","时令蔬菜","芳香"] },
+  // 榆科
+  { name:"榆", family:"榆科", img:"images/plant-035.jpg",
+    desc:"落叶乔木，榆科。春天结的翅果叫\"榆钱\"，圆圆扁扁像铜钱。",
+    use:"榆钱可以蒸着吃、做馅、熬粥。榆树皮可以做榆皮面。木材坚硬耐用。",
+    tip:"辨认要点：叶子椭圆形，基部不对称（两边不一样长），叶缘有重锯齿，叶脉整齐平行。",
+    features:["乔木","可食用","多年生"] },
+  // 十字花科
+  { name:"二月兰", family:"十字花科", img:"images/plant-036.jpg",
+    desc:"一/二年生草本，十字花科。学名诸葛菜。早春开紫色小花，是北方城市常见的野花。",
+    use:"嫩叶可食用，花可观赏。和油菜、白菜、萝卜都是十字花科亲戚。",
+    tip:"辨认要点：现在（夏季）已经结果枯萎，可以看到细长的角果（长条荚），里面有种子。",
+    features:["野花","可食用","早春"] },
+  // 旋花科
+  { name:"牵牛花", family:"旋花科", img:"images/plant-038.jpg",
+    desc:"一年生缠绕草本，旋花科。俗名喇叭花，清晨开花午后凋谢。和红薯居然是同科！",
+    use:"主要观赏。种子（牵牛子/黑丑白丑）入药可泻下利水，但有毒不能乱吃。",
+    tip:"辨认要点：叶子心形，有3浅裂（像三个尖角），缠绕攀援，茎上有倒生毛。",
+    features:["攀援","观赏","一年生"] },
+  // 堇菜科
+  { name:"早开堇菜", family:"堇菜科", img:"images/plant-039.jpg",
+    desc:"多年生草本，堇菜科。最早报春的野花之一，紫色小花在早春就开了。",
+    use:"全草入药，清热解毒。在城市绿地、路边缝隙中很常见。",
+    tip:"辨认要点：叶子心形至卵形，边缘有钝锯齿，基生叶丛生。现在只能看到叶片，叶基心形。",
+    features:["野生","药用","早春"] },
+  // 茜草科
+  { name:"茜草", family:"茜草科", img:"images/plant-040.jpg",
+    desc:"多年生攀援草本，茜草科。中国最古老的红色染料植物之一，根可以染红色。",
+    use:"根入药，凉血止血、活血化瘀。也是天然红色染料的来源。",
+    tip:"辨认要点：叶子4片轮生（在茎节处4片叶子围成一圈），心形，叶柄和茎上有倒刺。",
+    features:["攀援","药用","染料"] },
+  // 伞形科
+  { name:"胡萝卜", family:"伞形科", img:"images/plant-041.jpg",
+    desc:"二年生草本，伞形科。和芹菜、香菜、茴香都是亲戚。白色的伞形花序很壮观。",
+    use:"根是常见蔬菜，富含胡萝卜素（维生素A前体），对视力好。",
+    tip:"辨认要点：叶子细裂如羽毛状（胡萝卜缨子），开花时白色小花组成大伞形花序，非常壮观。",
+    features:["可食用","二年生","伞形花序"] },
+  // 百合科
+  { name:"百合", family:"百合科", img:"images/plant-042.jpg",
+    desc:"多年生球根草本，百合科。花朵大而优雅，是重要的观赏和食用植物。",
+    use:"鳞茎可食用（百合银耳羹），入药可润肺止咳。花朵可观赏、做切花。",
+    tip:"辨认要点：叶子披针形，沿茎螺旋排列，花大而鲜艳，通常橙色或白色，有明显的雄蕊。",
+    features:["观赏","食用","球根"] },
+  // 鸢尾科
+  { name:"马蔺", family:"鸢尾科", img:"images/plant-043.jpg",
+    desc:"多年生草本，鸢尾科。叶子像一丛草，耐旱耐盐碱，是优良的生态绿化植物。",
+    use:"花可观赏（蓝紫色），种子可榨油，根入药。常用于盐碱地和干旱地绿化。",
+    tip:"辨认要点：叶子剑形、坚硬，从基部丛生，像一把把剑插在地上。和兰草像但更硬更宽。",
+    features:["观赏","绿化","耐旱"] },
+  // 车前科
+  { name:"婆婆纳", family:"车前科", img:"images/plant-044.jpg",
+    desc:"一/二年生草本，车前科（以前归在玄参科）。蓝紫色小花很可爱，是路边常见的野花。",
+    use:"全草入药，有清热利湿的功效。在草坪和路边非常常见。",
+    tip:"辨认要点：茎直立，叶对生，披针形，边缘有锯齿，蓝紫色小花成穗状排列。",
+    features:["野生","药用","一/二年生"] },
+  { name:"车前", family:"车前科", img:"images/plant-045.jpg",
+    desc:"多年生草本，车前科的代表植物。俗称车前草，因为常长在车辙和路边而得名。",
+    use:"全草入药（车前草），种子（车前子）可利尿通淋。民间煮水喝可治咳嗽。",
+    tip:"辨认要点：叶子基生，呈莲座状，卵形到椭圆形，有明显的平行叶脉（3-7条弧形脉）。",
+    features:["野生","药用","多年生"] },
+  // 三白草科
+  { name:"鱼腥草", family:"三白草科", img:"images/plant-046.jpg",
+    desc:"多年生草本，三白草科。揉搓叶子有浓烈的鱼腥味，故名。在西南地区叫\"折耳根\"。",
+    use:"四川、贵州等地当凉拌菜吃（折耳根），全草入药可清热解毒、消痈排脓。",
+    tip:"辨认要点：叶子心形，互生，表面有光泽。白色的\"花瓣\"其实是总苞片，真正的花在穗状花序上。",
+    features:["药用","可食用","多年生"] },
+  // 柳叶菜科
+  { name:"月见草", family:"柳叶菜科", img:"images/plant-047.jpg",
+    desc:"二年生草本，柳叶菜科。花在傍晚开放、清晨凋谢，所以叫\"月见草\"（见到月亮才开的草）。",
+    use:"种子可提取月见草油（GLA γ-亚麻酸），是常见的保健品原料。花可观赏。",
+    tip:"辨认要点：黄色四瓣花，花瓣呈倒心形，傍晚开花。叶子披针形，有浅波浪齿。",
+    features:["观赏","保健品","夜间开花"] },
+  // 忍冬科
+  { name:"金银花", family:"忍冬科", img:"images/plant-050.jpg",
+    desc:"半常绿缠绕藤本，忍冬科。花初开时白色，后变黄色，一蒂双花、黄白相映，故名金银花。",
+    use:"花蕾入药（金银花），是经典的清热解毒中药。金银花露、凉茶中常有它。",
+    tip:"辨认要点：缠绕藤本，叶对生，卵形。花成对腋生，管状，先白后黄。",
+    features:["藤本","药用","多年生"] },
+];
+
+// ===== Encyclopedia =====
+const familyOrder = [
+  "葫芦科（瓜科）","茄科","豆科","菊科","禾本科","鸭跖草科",
+  "蔷薇科","石蒜科","唇形科","桑科","芸香科","楝科","榆科",
+  "十字花科","旋花科","堇菜科","茜草科","伞形科","百合科",
+  "鸢尾科","车前科","三白草科","柳叶菜科","忍冬科"
+];
+
+let activeFamily = null;
+
+function buildFamilyFilter() {
+  const el = document.getElementById('familyFilter');
+  const families = [...new Set(plants.map(p => p.family))];
+  el.innerHTML = '<button class="active" onclick="filterByFamily(null, this)">全部</button>' +
+    families.map(f => `<button onclick="filterByFamily('${f}', this)">${f}</button>`).join('');
+}
+
+function filterByFamily(f, btn) {
+  activeFamily = f;
+  document.querySelectorAll('.filter-chips button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterPlants();
+}
+
+function filterPlants() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const container = document.getElementById('plantList');
+  const grouped = {};
+
+  plants.forEach(p => {
+    if (activeFamily && p.family !== activeFamily) return;
+    if (q && !p.name.includes(q) && !p.family.includes(q) && !p.desc.includes(q) && !p.use.includes(q) && !(p.features||[]).some(f=>f.includes(q))) return;
+    if (!grouped[p.family]) grouped[p.family] = [];
+    grouped[p.family].push(p);
+  });
+
+  let html = '';
+  familyOrder.forEach(fam => {
+    if (!grouped[fam]) return;
+    html += `<div class="family-section"><h2 class="family-title">${fam}</h2><div class="plant-grid">`;
+    grouped[fam].forEach(p => {
+      html += `<div class="plant-card" onclick="openModal('${p.name}')">
+        <img src="${p.img}" alt="${p.name}" loading="lazy">
+        <div class="info">
+          <div class="name">${p.name}</div>
+          <div class="family-tag">${p.family}</div>
+          <div class="desc">${p.desc.substring(0, 60)}...</div>
+          <div class="features">${(p.features||[]).map(f=>'<span>'+f+'</span>').join('')}</div>
+        </div>
+      </div>`;
+    });
+    html += '</div></div>';
+  });
+
+  if (!html) html = '<p style="text-align:center;color:#888;padding:40px;">没有找到匹配的植物</p>';
+  container.innerHTML = html;
+}
+
+function openModal(name) {
+  const p = plants.find(x => x.name === name);
+  if (!p) return;
+  document.getElementById('modalImg').src = p.img;
+  document.getElementById('modalName').textContent = p.name;
+  document.getElementById('modalFamily').textContent = p.family;
+  document.getElementById('modalDesc').innerHTML = '<span class="detail-label">简介：</span>' + p.desc;
+  document.getElementById('modalUse').innerHTML = '<span class="detail-label">用途：</span>' + p.use;
+  document.getElementById('modalTip').innerHTML = '<span class="detail-label">辨认：</span>' + p.tip;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal() { document.getElementById('modal').classList.remove('show'); }
+
+// ===== Quiz =====
+let quizMode = 'name';
+let qCorrect = 0, qWrong = 0, qTotal = 0;
+let quizAnswered = false;
+
+function setQuizMode(mode) {
+  quizMode = mode;
+  document.querySelectorAll('.quiz-mode-select button').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  qCorrect = qWrong = qTotal = 0;
+  updateQuizScore();
+  nextQuiz();
+}
+
+function updateQuizScore() {
+  document.getElementById('qCorrect').textContent = qCorrect;
+  document.getElementById('qWrong').textContent = qWrong;
+  document.getElementById('qTotal').textContent = qTotal;
+}
+
+function nextQuiz() {
+  quizAnswered = false;
+  document.getElementById('quizNext').style.display = 'none';
+  document.getElementById('quizAnswerInfo').style.display = 'none';
+
+  const idx = Math.floor(Math.random() * plants.length);
+  const correct = plants[idx];
+  document.getElementById('quizImg').src = correct.img;
+
+  let options;
+  if (quizMode === 'name') {
+    const others = plants.filter(p => p.name !== correct.name);
+    shuffle(others);
+    options = [correct.name, ...others.slice(0, 3).map(p => p.name)];
+  } else {
+    const families = [...new Set(plants.map(p => p.family))].filter(f => f !== correct.family);
+    shuffle(families);
+    options = [correct.family, ...families.slice(0, 3)];
+  }
+  shuffle(options);
+
+  const answer = quizMode === 'name' ? correct.name : correct.family;
+  const container = document.getElementById('quizOptions');
+  container.innerHTML = options.map(o =>
+    `<button onclick="checkQuiz(this, '${encodeStr(o)}', '${encodeStr(answer)}')">${o}</button>`
+  ).join('');
+
+  document.getElementById('quizAnswerInfo').innerHTML =
+    `<b>${correct.name}</b>（${correct.family}）<br>${correct.tip}`;
+}
+
+function encodeStr(s) { return s.replace(/'/g, "\\'"); }
+
+function checkQuiz(btn, selected, answer) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  qTotal++;
+
+  const buttons = document.querySelectorAll('.quiz-options button');
+  buttons.forEach(b => {
+    b.disabled = true;
+    const val = b.textContent;
+    if (val === answer) b.classList.add('correct');
+  });
+
+  if (selected === answer) {
+    btn.classList.add('correct');
+    qCorrect++;
+  } else {
+    btn.classList.add('wrong');
+    qWrong++;
+  }
+
+  updateQuizScore();
+  document.getElementById('quizNext').style.display = 'block';
+  document.getElementById('quizAnswerInfo').style.display = 'block';
+}
+
+// ===== Flashcard =====
+let flashDeck = [];
+let flashIdx = 0;
+let flashKnown = 0;
+let flashUnknown = 0;
+
+function initFlash(subset) {
+  const source = subset || [...plants];
+  flashDeck = source.map(p => ({...p}));
+  shuffle(flashDeck);
+  flashIdx = 0;
+  flashKnown = 0;
+  flashUnknown = 0;
+  document.getElementById('flashDone').style.display = 'none';
+  document.querySelector('.flash-card-wrapper').style.display = 'block';
+  document.querySelector('.flash-controls').style.display = 'flex';
+  showFlashCard();
+}
+
+function showFlashCard() {
+  if (flashIdx >= flashDeck.length) {
+    document.querySelector('.flash-card-wrapper').style.display = 'none';
+    document.querySelector('.flash-controls').style.display = 'none';
+    document.getElementById('flashDone').style.display = 'block';
+    document.getElementById('flashResult').textContent =
+      `共 ${flashDeck.length} 张，认识 ${flashKnown} 张，不认识 ${flashUnknown} 张`;
+    return;
+  }
+  const p = flashDeck[flashIdx];
+  document.getElementById('flashCard').classList.remove('flipped');
+  document.getElementById('flashImg').src = p.img;
+  document.getElementById('flashName').textContent = p.name;
+  document.getElementById('flashFamily').textContent = p.family;
+  document.getElementById('flashDesc').innerHTML = p.desc + '<br><br>' + p.tip;
+  document.getElementById('flashProgress').textContent = `${flashIdx + 1} / ${flashDeck.length}`;
+}
+
+function flipCard() {
+  document.getElementById('flashCard').classList.toggle('flipped');
+}
+
+function flashMark(known) {
+  if (known) flashKnown++; else { flashUnknown++; flashDeck[flashIdx]._unknown = true; }
+  flashIdx++;
+  showFlashCard();
+}
+
+function flashNav(dir) {
+  flashIdx = Math.max(0, Math.min(flashDeck.length - 1, flashIdx + dir));
+  showFlashCard();
+}
+
+function shuffleFlash() { initFlash(); }
+
+function resetFlash() { initFlash(); }
+
+function reviewWrong() {
+  const wrong = flashDeck.filter(p => p._unknown);
+  if (wrong.length === 0) { alert('没有标记为不认识的卡片！'); return; }
+  initFlash(wrong);
+}
+
+// ===== Match Game =====
+let matchPairs = [];
+let matchSelected = null;
+let matchCount = 0;
+let matchTotal = 6;
+
+function initMatch() {
+  const pool = [...plants];
+  shuffle(pool);
+  matchPairs = pool.slice(0, matchTotal);
+  matchSelected = null;
+  matchCount = 0;
+  document.getElementById('matchScore').textContent = `已配对: 0 / ${matchTotal}`;
+
+  const imgItems = [...matchPairs];
+  const nameItems = [...matchPairs];
+  shuffle(imgItems);
+  shuffle(nameItems);
+
+  const grid = document.getElementById('matchGrid');
+  grid.innerHTML = `
+    <div><h3>图片</h3>${imgItems.map((p,i) =>
+      `<div class="match-item" data-type="img" data-name="${p.name}" onclick="matchClick(this)">
+        <img src="${p.img}" alt=""><div style="font-size:.8em;color:#999;margin-top:4px;">?</div>
+      </div>`
+    ).join('')}</div>
+    <div><h3>名称</h3>${nameItems.map((p,i) =>
+      `<div class="match-item" data-type="name" data-name="${p.name}" onclick="matchClick(this)">
+        ${p.name}<div style="font-size:.8em;color:#999;">${p.family}</div>
+      </div>`
+    ).join('')}</div>`;
+}
+
+function matchClick(el) {
+  if (el.classList.contains('matched')) return;
+  const type = el.dataset.type;
+
+  if (!matchSelected) {
+    matchSelected = el;
+    el.classList.add('selected');
+  } else if (matchSelected.dataset.type === type) {
+    matchSelected.classList.remove('selected');
+    matchSelected = el;
+    el.classList.add('selected');
+  } else {
+    if (matchSelected.dataset.name === el.dataset.name) {
+      matchSelected.classList.remove('selected');
+      matchSelected.classList.add('matched');
+      el.classList.add('matched');
+      matchCount++;
+      document.getElementById('matchScore').textContent = `已配对: ${matchCount} / ${matchTotal}`;
+      if (matchCount === matchTotal) {
+        setTimeout(() => alert('全部配对成功！'), 300);
+      }
+    } else {
+      el.classList.add('wrong-flash');
+      matchSelected.classList.add('wrong-flash');
+      const a = matchSelected, b = el;
+      setTimeout(() => {
+        a.classList.remove('selected', 'wrong-flash');
+        b.classList.remove('wrong-flash');
+      }, 600);
+    }
+    matchSelected = null;
+  }
+}
+
+// ===== Utils =====
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('nav .tabs button').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+
+  if (page === 'quiz') nextQuiz();
+  if (page === 'flashcard') initFlash();
+  if (page === 'match') initMatch();
+}
+
+// Init
+buildFamilyFilter();
+filterPlants();
+</script>
+
+</body>
+</html>
