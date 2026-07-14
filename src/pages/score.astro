@@ -1,0 +1,187 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead title="成绩与 GPA | Morrowmind" description="支持动态口令和等级制课程的北大成绩与 GPA 工具。" />
+	</head>
+	<body>
+		<Header />
+		<main class="score-page">
+			<div class="eyebrow">PKU · GRADE TOOL</div>
+			<div class="intro">
+				<div>
+					<h1>成绩与 GPA</h1>
+					<p>查询入口支持 OTP；计算器支持百分制、等级制与自定义换算。成绩和密码不会保存在本页面。</p>
+				</div>
+				<div class="formula">GPA(x) = 4 − 3 × (100 − x)² ÷ 1600</div>
+			</div>
+
+			<section class="query card" aria-labelledby="query-title">
+				<div class="section-heading">
+					<div><span class="number">01</span><h2 id="query-title">查询成绩</h2></div>
+					<p>通过 score.lcpu.dev 查询；本页面仅将登录信息传递至其查询页。</p>
+				</div>
+				<form id="query-form" class="query-form">
+					<label>学号<input name="username" inputmode="numeric" autocomplete="username" required /></label>
+					<label>统一认证密码<input name="password" type="password" autocomplete="current-password" required /></label>
+					<label>OTP 动态口令 <span>可选</span><input name="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="6 位动态口令" /></label>
+					<button class="primary" type="submit">前往查询 <span aria-hidden="true">↗</span></button>
+				</form>
+				<p class="privacy-note">提示：查询服务会在新标签页打开。请仅在你信任的设备上输入密码和动态口令。</p>
+			</section>
+
+			<section class="workspace">
+				<div class="calculator card">
+					<div class="section-heading">
+						<div><span class="number">02</span><h2>计算 GPA</h2></div>
+						<div class="actions"><button class="text-button" id="import-button" type="button">粘贴导入</button><button class="text-button danger" id="clear-button" type="button">清空</button></div>
+					</div>
+					<div class="settings">
+						<label>等级制换算<select id="rule-select"><option value="exclude">不参与计算</option><option value="standard" selected>标准 4.0 制</option><option value="custom">自定义</option></select></label>
+						<button id="rule-button" class="outline" type="button">编辑换算表</button>
+					</div>
+					<div class="table-wrap">
+						<table>
+							<thead><tr><th>课程</th><th>学期</th><th>学分</th><th>成绩类型</th><th>成绩</th><th>绩点</th><th><span class="sr-only">操作</span></th></tr></thead>
+							<tbody id="course-list"></tbody>
+						</table>
+					</div>
+					<button id="add-course" class="add-course" type="button">＋ 添加课程</button>
+				</div>
+				<aside class="summary card" aria-live="polite">
+					<span class="number">SUMMARY</span>
+					<h2>总览</h2>
+					<div class="metric"><span>总 GPA</span><strong id="total-gpa">—</strong></div>
+					<div class="metric"><span>计入学分</span><strong id="total-credit">0.0</strong></div>
+					<div class="metric"><span>已录入课程</span><strong id="course-count">0</strong></div>
+					<div id="semester-summary" class="semester-summary"></div>
+					<p class="disclaimer">结果仅作估算。等级制课程会依照当前换算表折算；请以院系和学校官方结果为准。</p>
+				</aside>
+			</section>
+		</main>
+
+		<dialog id="import-dialog">
+			<form method="dialog" class="dialog-card"><div class="dialog-head"><h2>粘贴导入课程</h2><button aria-label="关闭" class="close" value="cancel">×</button></div><p>每行一门课，按“课程名、学期、学分、成绩类型、成绩”顺序，用制表符或逗号分隔。例如：<code>心理学导论	2025-2026 秋	3	百分制	92</code></p><textarea id="import-text" rows="8" placeholder="课程名, 学期, 学分, 百分制, 92"></textarea><div class="dialog-actions"><button value="cancel" class="outline">取消</button><button id="import-submit" class="primary" value="default">导入课程</button></div></form>
+		</dialog>
+		<dialog id="rule-dialog">
+			<form method="dialog" class="dialog-card"><div class="dialog-head"><h2>等级制换算表</h2><button aria-label="关闭" class="close" value="cancel">×</button></div><p>设置每个等级对应的百分制等值。该等值将使用页面上的 GPA 公式计算。</p><div id="rule-grid" class="rule-grid"></div><div class="dialog-actions"><button value="cancel" class="outline">取消</button><button id="save-rules" class="primary" value="default">保存换算表</button></div></form>
+		</dialog>
+
+		<script>
+			const defaults = { 'A+': 95, A: 90, 'A-': 85, 'B+': 82, B: 78, 'B-': 75, 'C+': 72, C: 68, 'C-': 65, 'D+': 62, D: 60, F: 0, 优: 90, 良: 80, 中: 70, 及格: 60, 不及格: 0 };
+			let rules = { ...defaults };
+			let courses = [{ name: '示例课程', semester: '2025-2026 秋', credit: '3', type: 'percentage', grade: '92' }];
+			const gradeOptions = Object.keys(defaults);
+
+			const gpa = (score) => score === null || score === '' || Number.isNaN(Number(score)) ? null : Math.max(0, 4 - 3 * Math.pow(100 - Number(score), 2) / 1600);
+			const gradeValue = (course) => course.type === 'percentage' ? Number(course.grade) : document.querySelector('#rule-select').value === 'exclude' ? null : rules[course.grade];
+			const escape = (value) => String(value).replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;' })[char]);
+
+			function render() {
+				const list = document.querySelector('#course-list');
+				list.innerHTML = courses.map((course, index) => {
+					const value = gradeValue(course), point = gpa(value);
+					return `<tr><td><input data-field="name" data-index="${index}" value="${escape(course.name)}" aria-label="课程名"></td><td><input data-field="semester" data-index="${index}" value="${escape(course.semester)}" aria-label="学期"></td><td><input data-field="credit" data-index="${index}" type="number" min="0" step="0.5" value="${escape(course.credit)}" aria-label="学分"></td><td><select data-field="type" data-index="${index}" aria-label="成绩类型"><option value="percentage" ${course.type === 'percentage' ? 'selected' : ''}>百分制</option><option value="letter" ${course.type === 'letter' ? 'selected' : ''}>等级制</option></select></td><td>${course.type === 'percentage' ? `<input data-field="grade" data-index="${index}" type="number" min="0" max="100" step="0.1" value="${escape(course.grade)}" aria-label="百分制成绩">` : `<select data-field="grade" data-index="${index}" aria-label="等级成绩">${gradeOptions.map(item => `<option value="${item}" ${course.grade === item ? 'selected' : ''}>${item}</option>`).join('')}</select>`}</td><td class="point">${point === null ? '—' : point.toFixed(3)}</td><td><button class="remove" data-remove="${index}" aria-label="删除 ${escape(course.name) || '课程'}">×</button></td></tr>`;
+				}).join('');
+				updateSummary();
+			}
+
+			function updateSummary() {
+				let credits = 0, weighted = 0; const semesters = {};
+				courses.forEach(course => { const credit = Number(course.credit), point = gpa(gradeValue(course)); if (credit > 0 && point !== null) { credits += credit; weighted += credit * point; const group = semesters[course.semester || '未分类'] ||= { credits: 0, weighted: 0 }; group.credits += credit; group.weighted += credit * point; } });
+				document.querySelector('#total-gpa').textContent = credits ? (weighted / credits).toFixed(3) : '—';
+				document.querySelector('#total-credit').textContent = credits.toFixed(1);
+				document.querySelector('#course-count').textContent = courses.length;
+				document.querySelector('#semester-summary').innerHTML = Object.entries(semesters).map(([name, data]) => `<div><span>${escape(name)}</span><b>${(data.weighted / data.credits).toFixed(3)}</b></div>`).join('') || '<p>添加可计入的课程后显示学期 GPA。</p>';
+			}
+
+			document.querySelector('#course-list').addEventListener('input', event => { const input = event.target, course = courses[input.dataset.index]; if (!course) return; course[input.dataset.field] = input.value; updateSummary(); });
+			document.querySelector('#course-list').addEventListener('change', event => { const input = event.target, course = courses[input.dataset.index]; if (!course) return; course[input.dataset.field] = input.value; if (input.dataset.field === 'type') { course.grade = input.value === 'letter' ? 'A' : ''; render(); } else updateSummary(); });
+			document.querySelector('#course-list').addEventListener('click', event => { const index = event.target.dataset.remove; if (index !== undefined) { courses.splice(Number(index), 1); render(); } });
+			document.querySelector('#add-course').addEventListener('click', () => { courses.push({ name: '', semester: '', credit: '1', type: 'percentage', grade: '' }); render(); });
+			document.querySelector('#clear-button').addEventListener('click', () => { if (confirm('清空所有课程？')) { courses = []; render(); } });
+			document.querySelector('#rule-select').addEventListener('change', render);
+
+			const importDialog = document.querySelector('#import-dialog');
+			document.querySelector('#import-button').addEventListener('click', () => importDialog.showModal());
+			document.querySelector('#import-submit').addEventListener('click', event => { event.preventDefault(); const rows = document.querySelector('#import-text').value.trim().split(/\n+/).filter(Boolean).map(row => row.split(/\t|,/).map(part => part.trim())); const imported = rows.map(([name = '', semester = '', credit = '1', type = '百分制', grade = '']) => ({ name, semester, credit, type: /等级|letter/i.test(type) ? 'letter' : 'percentage', grade })); if (imported.length) { courses.push(...imported); render(); } importDialog.close(); });
+
+			const ruleDialog = document.querySelector('#rule-dialog');
+			document.querySelector('#rule-button').addEventListener('click', () => { document.querySelector('#rule-grid').innerHTML = Object.keys(rules).map(key => `<label>${key}<input data-grade="${key}" type="number" min="0" max="100" step="1" value="${rules[key]}"></label>`).join(''); ruleDialog.showModal(); });
+			document.querySelector('#save-rules').addEventListener('click', event => { event.preventDefault(); document.querySelectorAll('#rule-grid input').forEach(input => rules[input.dataset.grade] = Number(input.value)); document.querySelector('#rule-select').value = 'custom'; ruleDialog.close(); render(); });
+
+			document.querySelector('#query-form').addEventListener('submit', event => { event.preventDefault(); const data = new FormData(event.currentTarget), params = new URLSearchParams(); for (const [key, value] of data) if (value) params.set(key, value); window.open(`https://score.lcpu.dev/?${params}`, '_blank', 'noopener'); event.currentTarget.reset(); });
+			render();
+		</script>
+	</body>
+</html>
+
+<style>
+	.score-page { width: min(1120px, calc(100% - 2rem)); max-width: none; padding: 4rem 0 5rem; }
+	.eyebrow, .number, .formula { font: 500 .72rem var(--font-mono); letter-spacing: .12em; color: var(--ink-mute); }
+	.intro { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin: .75rem 0 3rem; }
+	.intro h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); margin: 0; letter-spacing: -.06em; }
+	.intro p { max-width: 580px; margin: .8rem 0 0; color: var(--ink-soft); }
+	.formula { white-space: nowrap; padding-bottom: .7rem; }
+	.card { padding: 1.5rem; background: var(--bg); }
+	.section-heading { display: flex; justify-content: space-between; gap: 1.5rem; align-items: start; margin-bottom: 1.5rem; }
+	.section-heading > div:first-child { display: flex; gap: .8rem; align-items: baseline; }
+	.section-heading h2 { margin: 0; font-size: 1.08rem; }
+	.section-heading p { max-width: 420px; margin: 0; color: var(--ink-mute); font-size: .83rem; line-height: 1.5; }
+	.query { border-top: 2px solid var(--ink); margin-bottom: 1rem; }
+	.query-form { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: .8rem; align-items: end; }
+	label { display: grid; gap: .35rem; font-size: .78rem; color: var(--ink-soft); font-weight: 600; letter-spacing: .03em; }
+	label span { font-weight: 400; color: var(--ink-mute); }
+	input, select, textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--rule); border-radius: 0; background: var(--bg); color: var(--ink); padding: .62rem .7rem; }
+	input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+	button { font: inherit; cursor: pointer; }
+	.primary { padding: .68rem 1rem; border: 1px solid var(--ink); color: #fff; background: var(--ink); font-weight: 600; white-space: nowrap; }
+	.primary:hover { background: var(--accent); border-color: var(--accent); }
+	.privacy-note { margin: 1rem 0 0; color: var(--ink-mute); font-size: .75rem; }
+	.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 1rem; align-items: start; }
+	.actions { display: flex; gap: 1rem; }
+	.text-button, .outline, .remove { border: 0; background: transparent; padding: 0; color: var(--ink-soft); font-size: .82rem; }
+	.text-button:hover, .remove:hover { color: var(--accent); }
+	.danger { color: var(--ink-mute); }
+	.settings { display: flex; align-items: end; gap: .7rem; padding-bottom: 1rem; border-bottom: 1px solid var(--rule); }
+	.settings label { min-width: 175px; }
+	.outline { padding: .6rem .75rem; border: 1px solid var(--rule); color: var(--ink); }
+	.outline:hover { border-color: var(--ink); }
+	.table-wrap { overflow-x: auto; }
+	table { border-collapse: collapse; min-width: 720px; font-size: .82rem; }
+	th { padding: .85rem .35rem .45rem; border-bottom: 1px solid var(--rule); color: var(--ink-mute); font: 500 .68rem var(--font-mono); text-align: left; letter-spacing: .07em; }
+	td { padding: .4rem .2rem; border-bottom: 1px solid var(--rule); }
+	td input, td select { padding: .45rem; border-color: transparent; min-width: 64px; }
+	td input:hover, td select:hover { border-color: var(--rule); }
+	td:first-child input { min-width: 150px; }
+	td:nth-child(2) input { min-width: 105px; }
+	.point { font-family: var(--font-mono); font-size: .76rem; }
+	.remove { font-size: 1.25rem; line-height: 1; padding: .2rem .4rem; }
+	.add-course { margin-top: 1rem; padding: .55rem 0; color: var(--ink); background: transparent; border: 0; font-weight: 600; font-size: .84rem; }
+	.add-course:hover { color: var(--accent); }
+	.summary { position: sticky; top: 1rem; }
+	.summary h2 { font-size: 1.2rem; margin: .45rem 0 1.4rem; }
+	.metric { display: flex; justify-content: space-between; padding: .75rem 0; border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: .8rem; }
+	.metric strong { font-family: var(--font-mono); font-size: 1.05rem; }
+	.semester-summary { border-top: 1px solid var(--rule); padding-top: .6rem; margin-top: .4rem; }
+	.semester-summary div { display: flex; justify-content: space-between; gap: .5rem; padding: .3rem 0; font-size: .74rem; color: var(--ink-mute); }
+	.semester-summary b { color: var(--ink); font-family: var(--font-mono); }
+	.semester-summary p, .disclaimer { color: var(--ink-mute); font-size: .72rem; line-height: 1.5; }
+	.disclaimer { border-top: 1px solid var(--rule); padding-top: .9rem; margin: 1.2rem 0 0; }
+	dialog { width: min(620px, calc(100% - 2rem)); padding: 0; border: 1px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+	dialog::backdrop { background: rgba(10,10,10,.55); }
+	.dialog-card { padding: 1.4rem; }
+	.dialog-head { display: flex; justify-content: space-between; align-items: start; margin-bottom: .5rem; }
+	.dialog-head h2 { font-size: 1.2rem; margin: 0; }
+	.close { border: 0; background: none; font-size: 1.6rem; line-height: 1; }
+	.dialog-card p { color: var(--ink-soft); font-size: .82rem; line-height: 1.6; }
+	.dialog-card textarea { margin-top: .6rem; resize: vertical; }
+	.dialog-actions { display: flex; justify-content: end; gap: .6rem; margin-top: 1rem; }
+	.rule-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .7rem; margin-top: 1rem; }
+	@media (max-width: 800px) { .query-form { grid-template-columns: 1fr 1fr; } .workspace { grid-template-columns: 1fr; } .summary { position: static; } }
+	@media (max-width: 560px) { .score-page { padding-top: 2.2rem; } .intro, .section-heading { display: block; } .formula { margin-top: 1.5rem; white-space: normal; } .query-form { grid-template-columns: 1fr; } .section-heading p { margin-top: .8rem; } .settings { align-items: stretch; flex-direction: column; } .rule-grid { grid-template-columns: repeat(2, 1fr); } }
+</style>

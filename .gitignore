@@ -22,3 +22,7 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Local assistant configuration
+AGENTS.md
+.claude/settings.local.json
