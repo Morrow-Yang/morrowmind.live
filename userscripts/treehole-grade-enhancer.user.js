@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         PKU Treehole 成绩增强
+// @name         PKU Treehole 成绩查看器（Arthals 风格）
 // @namespace    https://morrowmind.live/
-// @version      0.1.0
-// @description  为 Treehole 成绩页恢复 Arthals 风格的四分制着色，并支持等级制计入 GPA。
+// @version      0.2.0
+// @description  读取 Treehole 官方成绩页数据，并以独立的 Arthals 风格界面显示、着色和计算等级制 GPA。
 // @author       Mingtian Yang
 // @match        https://treehole.pku.edu.cn/*
 // @match        http://treehole.pku.edu.cn/*
@@ -10,119 +10,107 @@
 // @license       GPL-3.0-or-later
 // ==/UserScript==
 
+/*
+ * This userscript is a GPL-3.0-or-later derivative work inspired by
+ * zhuozhiyongde/Grade-Huh-Moe. Treehole remains the source of the data;
+ * this script never sends credentials or grade data anywhere.
+ */
 (() => {
   'use strict';
 
-  const STORAGE = 'morrow-treehole-grade-enhancer';
+  const STORE = 'morrow-treehole-grade-viewer-v2';
   const LETTERS = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'F'];
   const PRESETS = {
-    no_calculation: { name: '不参与计算', strategy: 'direct', values: {} },
-    graduate: { name: '研究生', strategy: 'direct', values: { 'A+': 4, A: 4, 'A-': 3.7, 'B+': 3.3, B: 3, 'B-': 2.7, 'C+': 2.3, C: 2, 'C-': 1.7, 'D+': 1.3, D: 1, F: 0 } },
-    guanghua: { name: '光华', strategy: 'score', values: { 'A+': 97, A: 92, 'A-': 87, 'B+': 82, B: 79, 'B-': 76, 'C+': 73, C: 69, 'C-': 65, 'D+': 62, D: 60, F: 30 } },
-    life_sciences: { name: '生科', strategy: 'direct', values: { 'A+': 3.9, A: 3.9, 'A-': 3.9, 'B+': 3.4, B: 3.4, 'B-': 3.4, 'C+': 2.5, C: 2.5, 'C-': 2.5, 'D+': 1.5, D: 1.5, F: 0 } },
-    foreign_languages: { name: '外院', strategy: 'score', values: { 'A+': 90, A: 90, 'A-': 87, 'B+': 83, B: 79, 'B-': 76, 'C+': 73, C: 70, 'C-': 66, 'D+': 63, D: 60, F: 30 } },
+    no_calculation: { label: '不参与计算', strategy: 'direct', values: {} },
+    graduate: { label: '研究生', strategy: 'direct', values: { 'A+': 4, A: 4, 'A-': 3.7, 'B+': 3.3, B: 3, 'B-': 2.7, 'C+': 2.3, C: 2, 'C-': 1.7, 'D+': 1.3, D: 1, F: 0 } },
+    guanghua: { label: '光华', strategy: 'score', values: { 'A+': 97, A: 92, 'A-': 87, 'B+': 82, B: 79, 'B-': 76, 'C+': 73, C: 69, 'C-': 65, 'D+': 62, D: 60, F: 30 } },
+    life_sciences: { label: '生科', strategy: 'direct', values: { 'A+': 3.9, A: 3.9, 'A-': 3.9, 'B+': 3.4, B: 3.4, 'B-': 3.4, 'C+': 2.5, C: 2.5, 'C-': 2.5, 'D+': 1.5, D: 1.5, F: 0 } },
+    foreign_languages: { label: '外院', strategy: 'score', values: { 'A+': 90, A: 90, 'A-': 87, 'B+': 83, B: 79, 'B-': 76, 'C+': 73, C: 70, 'C-': 66, 'D+': 63, D: 60, F: 30 } },
   };
-  const DEFAULT_CUSTOM = { strategy: 'direct', values: { ...PRESETS.graduate.values } };
-  let settings = readSettings();
-  let observer;
-  let renderTimer;
+  const fallbackCustom = { strategy: 'direct', values: { ...PRESETS.graduate.values } };
+  let state = loadState();
+  let host, shadow, launcher, watch;
 
-  function readSettings() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE));
-      return { colorMode: saved?.colorMode || 'gpa', preset: saved?.preset || 'no_calculation', custom: saved?.custom || DEFAULT_CUSTOM };
-    } catch { return { colorMode: 'gpa', preset: 'no_calculation', custom: DEFAULT_CUSTOM }; }
+  function loadState() {
+    try { const saved = JSON.parse(localStorage.getItem(STORE)); return { preset: saved?.preset || 'no_calculation', color: saved?.color || 'gpa', hide: !!saved?.hide, collapsed: !!saved?.collapsed, custom: saved?.custom || fallbackCustom }; }
+    catch { return { preset: 'no_calculation', color: 'gpa', hide: false, collapsed: false, custom: fallbackCustom }; }
   }
-  function save() { localStorage.setItem(STORAGE, JSON.stringify(settings)); }
+  function persist() { localStorage.setItem(STORE, JSON.stringify(state)); }
+  function q(root, selector) { return root.querySelector(selector); }
+  function text(root, selector) { return q(root, selector)?.textContent.replace(/\s+/g, ' ').trim() || ''; }
+  function number(value) { return /^-?\d+(\.\d+)?$/.test(value) ? Number(value) : null; }
   function numericGpa(score) { return score >= 60 ? 4 - 3 * (100 - score) ** 2 / 1600 : 0; }
-  function scoreToGpa(score) { return score >= 60 ? numericGpa(score) : null; }
-  function gpa(score) {
-    const value = String(score).trim().toUpperCase();
-    if (/^\d+(\.\d+)?$/.test(value)) return numericGpa(Number(value));
-    const preset = settings.preset === 'custom' ? settings.custom : PRESETS[settings.preset];
-    if (!preset || !Object.hasOwn(preset.values, value)) return null;
-    return preset.strategy === 'score' ? scoreToGpa(preset.values[value]) : preset.values[value];
+  function letterGpa(score) {
+    const rule = state.preset === 'custom' ? state.custom : PRESETS[state.preset];
+    const value = rule?.values[String(score).toUpperCase()];
+    if (value === undefined) return null;
+    return rule.strategy === 'score' ? (value >= 60 ? numericGpa(value) : null) : value;
   }
-  function percentForColor(score) {
-    const p = gpa(score);
-    if (p === null) return null;
-    if (settings.colorMode === 'gpa') return Math.max(0, Math.min(1, (p - 1) / 3));
-    if (/^\d+(\.\d+)?$/.test(String(score).trim())) return Math.max(0, Math.min(1, (Number(score) - 60) / 40));
-    const scorePreset = settings.preset === 'custom' ? settings.custom : PRESETS[settings.preset];
-    return scorePreset?.strategy === 'score' ? Math.max(0, Math.min(1, (scorePreset.values[String(score).trim().toUpperCase()] - 60) / 40)) : Math.max(0, Math.min(1, (p - 1) / 3));
+  function gpa(score) { const value = number(String(score)); return value === null ? letterGpa(score) : numericGpa(value); }
+  function scoreForColor(score, point) {
+    const numeric = number(String(score)); if (numeric !== null) return numeric;
+    const rule = state.preset === 'custom' ? state.custom : PRESETS[state.preset];
+    if (rule?.strategy === 'score') return rule.values[String(score).toUpperCase()] ?? null;
+    return point === null ? null : point >= 4 ? 100 : (-40 * Math.sqrt(3) * Math.sqrt(4 - point) + 300) / 3;
   }
-  function courseFromRow(row) {
-    const root = row.querySelector(':scope > .layout-row');
-    const credit = Number(root?.querySelector('.layout-row-left .layout-vertical-up')?.textContent.trim());
-    const score = root?.querySelector('.layout-row-right .layout-vertical-up')?.textContent.trim() || '';
-    const name = root?.querySelector('.layout-row-middle .layout-vertical-up')?.textContent.trim().replace(/\s+/g, ' ') || '';
-    const extra = [...row.querySelectorAll('.layout-vertical-extra p')].find(node => node.textContent.includes('成绩记录方式'))?.textContent || '';
-    return { row, credit: Number.isFinite(credit) ? credit : 0, score, name, type: extra.replace(/\s+/g, ' ').trim() };
+  function color(score) {
+    const point = gpa(score); const value = state.color === 'gpa' ? (point === null ? null : (point - 1) / 3) : (() => { const s = scoreForColor(score, point); return s === null ? null : (s - 60) / 40; })();
+    if (value === null) return 'hsl(240 50% 90%)';
+    if (number(String(score)) !== null && number(String(score)) < 60) return 'hsl(340 60% 65%)';
+    return `hsl(${120 * Math.max(0, Math.min(1, value))} ${state.color === 'gpa' ? 57 : 60}% 65%)`;
   }
-  function coursesIn(block) { return [...block.querySelectorAll(':scope > .course-row')].map(courseFromRow); }
-  function colorFor(score) {
-    const p = percentForColor(score);
-    if (p === null || Number(score) < 60) return 'linear-gradient(90deg, hsl(240 50% 92%), hsl(340 60% 88%))';
-    const hue = 120 * p;
-    return `linear-gradient(90deg, hsl(${hue} 97% 75%), hsl(${hue} 97% 70%) ${Math.max(p, .01) * 100}%, hsl(${hue} 57% 93%) ${Math.max(p, .01) * 100}%)`;
-  }
-  function calc(courses) {
-    let credits = 0, sum = 0;
-    courses.forEach(course => { const point = gpa(course.score); if (point !== null && course.credit > 0) { credits += course.credit; sum += course.credit * point; } });
-    return { credits, gpa: credits ? sum / credits : null };
-  }
-  function apply() {
-    const blocks = [...document.querySelectorAll('.semester-block')];
-    if (!blocks.length) return;
-    let all = [];
-    blocks.forEach(block => {
-      const courses = coursesIn(block); all = all.concat(courses);
-      const result = calc(courses);
-      courses.forEach(course => {
-        course.row.classList.add('morrow-grade-course');
-        course.row.style.setProperty('--morrow-grade-color', colorFor(course.score));
-        course.row.dataset.morrowGpa = gpa(course.score)?.toFixed(3) || '不计入';
-        course.row.querySelector('.layout-row-right .layout-vertical-up')?.setAttribute('data-morrow-gpa', course.row.dataset.morrowGpa);
+  function readPage() {
+    return [...document.querySelectorAll('.semester-block')].map(block => {
+      const header = q(block, ':scope > div:first-child');
+      const term = text(header, '.layout-row-middle .layout-vertical-up') || '未命名学期';
+      const courses = [...block.querySelectorAll(':scope > .course-row')].map(row => {
+        const layout = q(row, ':scope > .layout-row');
+        const detail = [...row.querySelectorAll('.layout-vertical-extra p')].find(p => p.textContent.includes('成绩记录方式'))?.textContent.replace(/\s+/g, ' ').trim() || '';
+        return { name: text(layout, '.layout-row-middle .layout-vertical-up'), type: text(layout, '.layout-row-middle .layout-vertical-down'), credit: Number(text(layout, '.layout-row-left .layout-vertical-up')) || 0, score: text(layout, '.layout-row-right .layout-vertical-up'), detail };
       });
-      let label = block.querySelector(':scope > .morrow-grade-semester-gpa');
-      if (!label) { label = document.createElement('span'); label.className = 'morrow-grade-semester-gpa'; block.firstElementChild?.append(label); }
-      const text = result.gpa === null ? '增强 GPA：—' : `增强 GPA：${result.gpa.toFixed(3)} · ${result.credits.toFixed(1)} 学分`;
-      if (label.textContent !== text) label.textContent = text;
+      return { term, courses };
     });
-    const total = calc(all); const totalNode = document.querySelector('#morrow-grade-total');
-    if (totalNode) { const text = total.gpa === null ? '增强 GPA —' : `增强 GPA ${total.gpa.toFixed(3)} · ${total.credits.toFixed(1)} 学分`; if (totalNode.textContent !== text) totalNode.textContent = text; }
   }
-  function scheduleApply() { clearTimeout(renderTimer); renderTimer = setTimeout(apply, 80); }
-  function installUi() {
-    if (document.querySelector('#morrow-grade-panel')) return;
-    const panel = document.createElement('section'); panel.id = 'morrow-grade-panel';
-    panel.innerHTML = `<div class="morrow-grade-title"><b>成绩增强</b><span id="morrow-grade-total">等待成绩加载</span></div><div class="morrow-grade-controls"><label>着色方式<select id="morrow-grade-color"><option value="gpa">四分制着色</option><option value="score">百分制着色</option></select></label><label>等级制换算<select id="morrow-grade-preset"><option value="no_calculation">不参与计算</option><option value="graduate">研究生</option><option value="guanghua">光华</option><option value="life_sciences">生科</option><option value="foreign_languages">外院</option><option value="custom">自定义</option></select></label><button id="morrow-grade-edit" type="button">编辑自定义规则</button><button id="morrow-grade-refresh" type="button">重新计算</button></div>`;
-    const anchor = document.querySelector('.semester-block')?.parentElement || document.querySelector('#app') || document.body;
-    anchor.prepend(panel);
-    const color = panel.querySelector('#morrow-grade-color'); const preset = panel.querySelector('#morrow-grade-preset');
-    color.value = settings.colorMode; preset.value = settings.preset;
-    color.addEventListener('change', () => { settings.colorMode = color.value; save(); apply(); });
-    preset.addEventListener('change', () => { settings.preset = preset.value; save(); if (settings.preset === 'custom') showEditor(); apply(); });
-    panel.querySelector('#morrow-grade-edit').addEventListener('click', showEditor);
-    panel.querySelector('#morrow-grade-refresh').addEventListener('click', apply);
+  function calculate(courses) { let credits = 0, sum = 0; courses.forEach(course => { const point = gpa(course.score); if (point !== null && course.credit) { credits += course.credit; sum += point * course.credit; } }); return { credits, gpa: credits ? sum / credits : null }; }
+  function escape(value) { return String(value).replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[char]); }
+  function render() {
+    if (!shadow) return; const semesters = readPage(); if (!semesters.length) return;
+    const all = semesters.flatMap(item => item.courses), total = calculate(all);
+    shadow.innerHTML = `<style>${styles()}</style><main class="app ${state.hide ? 'hide-text' : ''}"><header><div class="headline"><span></span><h1>PKU 成绩查询</h1><span></span></div><p>数据直接来自当前 Treehole 官方成绩页 · 仅在本机浏览器处理</p></header><section class="controller"><button data-action="reload">↻ 刷新官方页面</button><button data-action="hide">${state.hide ? '◉ 显示文字' : '⊘ 隐藏文字'}</button><button data-action="color">▣ ${state.color === 'gpa' ? '百分制着色' : '四分制着色'}</button><button data-action="collapse">${state.collapsed ? '⊕ 展开学期' : '⊖ 折叠学期'}</button><label>等级制换算规则：<select data-action="preset">${Object.entries(PRESETS).map(([id, item]) => `<option value="${id}" ${state.preset === id ? 'selected' : ''}>${item.label}</option>`).join('')}<option value="custom" ${state.preset === 'custom' ? 'selected' : ''}>自定义</option></select></label>${state.preset === 'custom' ? '<button data-action="edit">✎ 编辑规则</button>' : ''}<button class="close" data-action="close" aria-label="返回官方页面">×</button></section><section class="overall"><div><b>${total.gpa === null ? '—' : total.gpa.toFixed(3)}</b><span>增强 GPA</span></div><div><b>${total.credits.toFixed(1)}</b><span>计入学分</span></div><div><b>${all.length}</b><span>课程数量</span></div></section><section class="semesters">${semesters.map(semester => semesterHtml(semester)).join('')}</section><footer>绩点公式 <em>GPA(x) = 4 − 3 × (100 − x)² ÷ 1600</em><br>等级制预设与着色逻辑参考 Arthals 的 Grade-Huh-Moe；结果仅供参考。</footer></main>`;
+    bind();
   }
-  function showEditor() {
-    settings.preset = 'custom'; save(); const preset = document.querySelector('#morrow-grade-preset'); if (preset) preset.value = 'custom';
-    const dialog = document.createElement('dialog'); dialog.className = 'morrow-grade-dialog';
-    dialog.innerHTML = `<form method="dialog"><h2>自定义等级制换算</h2><p>选择“直接 GPA”时填 0–4；选择“折算百分制”时填 0–100，再使用北大绩点公式计算。</p><label class="morrow-grade-strategy"><input type="radio" name="strategy" value="direct" ${settings.custom.strategy === 'direct' ? 'checked' : ''}>直接 GPA</label><label class="morrow-grade-strategy"><input type="radio" name="strategy" value="score" ${settings.custom.strategy === 'score' ? 'checked' : ''}>折算百分制</label><div class="morrow-grade-grid">${LETTERS.map(letter => `<label>${letter}<input type="number" min="0" max="${settings.custom.strategy === 'direct' ? 4 : 100}" step="0.1" data-letter="${letter}" value="${settings.custom.values[letter] ?? ''}"></label>`).join('')}</div><footer><button value="cancel" type="button">取消</button><button value="default" type="submit">保存</button></footer></form>`;
-    document.body.append(dialog); dialog.showModal();
-    dialog.addEventListener('close', () => dialog.remove());
-    dialog.querySelector('form').addEventListener('submit', event => { event.preventDefault(); const strategy = dialog.querySelector('input[name=strategy]:checked').value; const values = {}; dialog.querySelectorAll('[data-letter]').forEach(input => { values[input.dataset.letter] = Number(input.value); }); settings.custom = { strategy, values }; settings.preset = 'custom'; save(); dialog.close(); apply(); });
+  function semesterHtml(semester) {
+    const summary = calculate(semester.courses);
+    return `<article class="semester ${state.collapsed ? 'collapsed' : ''}"><button class="semester-head" data-action="semester"><span>${escape(semester.term)}</span><b>${summary.gpa === null ? 'GPA —' : `GPA ${summary.gpa.toFixed(3)}`}</b><i>⌄</i></button><div class="courses">${semester.courses.map(course => { const point = gpa(course.score); return `<article class="course" style="--course-color:${color(course.score)}"><div class="credit"><b>${course.credit}</b><small>学分</small></div><div class="course-info"><b>${escape(course.name)}</b><span>${escape(course.type)}${course.detail ? ` · ${escape(course.detail.replace('成绩记录方式：', ''))}` : ''}</span></div><div class="grade"><b>${escape(course.score)}</b><small>${point === null ? '不计入' : point.toFixed(3)}</small></div></article>`; }).join('')}</div></article>`;
   }
-  function injectCss() {
-    const style = document.createElement('style'); style.textContent = `
-      #morrow-grade-panel{box-sizing:border-box;max-width:1120px;margin:22px auto;padding:14px 18px;border:1px solid #d9dce4;border-radius:10px;background:#fff;box-shadow:0 5px 18px rgba(0,0,0,.07);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:#202124}#morrow-grade-panel *{box-sizing:border-box}.morrow-grade-title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}.morrow-grade-title b{font-size:17px}.morrow-grade-title span{font:600 15px ui-monospace,SFMono-Regular,Menlo,monospace;color:#174ea6}.morrow-grade-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.morrow-grade-controls label{display:grid;gap:4px;font-size:12px;color:#5f6368}.morrow-grade-controls select,.morrow-grade-controls button{height:32px;border:1px solid #c7cbd1;border-radius:6px;background:#fff;padding:0 9px;color:#202124;font-size:13px}.morrow-grade-controls button{cursor:pointer}.morrow-grade-controls button:hover{border-color:#1a73e8;color:#1a73e8}.morrow-grade-course>.layout-row{background:var(--morrow-grade-color)!important;transition:background .2s}.morrow-grade-course>.layout-row:hover{filter:brightness(.98)}.morrow-grade-course[data-morrow-gpa] .layout-row-right .layout-vertical-up::after{content:" · " attr(data-morrow-gpa);font-size:.72em;color:#555}.morrow-grade-semester-gpa{display:block;padding:0 10px 9px;text-align:right;font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#174ea6}.morrow-grade-dialog{width:min(540px,calc(100vw - 32px));border:0;border-radius:12px;padding:0;box-shadow:0 20px 70px rgba(0,0,0,.32)}.morrow-grade-dialog::backdrop{background:rgba(0,0,0,.35)}.morrow-grade-dialog form{padding:22px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}.morrow-grade-dialog h2{margin:0 0 8px}.morrow-grade-dialog p{color:#5f6368;font-size:13px;line-height:1.55}.morrow-grade-strategy{margin-right:16px;font-size:14px}.morrow-grade-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.morrow-grade-grid label{display:grid;gap:4px;font:13px ui-monospace,monospace}.morrow-grade-grid input{width:100%;padding:7px;border:1px solid #c7cbd1;border-radius:5px}.morrow-grade-dialog footer{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}.morrow-grade-dialog button{border:1px solid #c7cbd1;border-radius:6px;padding:8px 14px;background:#fff;cursor:pointer}.morrow-grade-dialog button[type=submit]{background:#1a73e8;border-color:#1a73e8;color:#fff}@media(max-width:640px){#morrow-grade-panel{margin:12px 8px}.morrow-grade-title{display:block}.morrow-grade-title span{display:block;margin-top:4px}.morrow-grade-grid{grid-template-columns:repeat(2,1fr)}}`;
-    document.head.append(style);
+  function bind() {
+    shadow.querySelectorAll('[data-action]').forEach(node => node.addEventListener('click', event => {
+      const action = node.dataset.action;
+      if (action === 'reload') location.reload();
+      if (action === 'hide') { state.hide = !state.hide; persist(); render(); }
+      if (action === 'color') { state.color = state.color === 'gpa' ? 'score' : 'gpa'; persist(); render(); }
+      if (action === 'collapse') { state.collapsed = !state.collapsed; persist(); render(); }
+      if (action === 'semester') node.closest('.semester').classList.toggle('collapsed');
+      if (action === 'edit') editCustom();
+      if (action === 'close') close();
+    }));
+    const select = q(shadow, '[data-action="preset"]'); select.addEventListener('change', () => { state.preset = select.value; persist(); if (state.preset === 'custom') editCustom(); else render(); });
   }
-  function start() {
-    injectCss(); installUi(); scheduleApply();
-    observer = new MutationObserver(() => { installUi(); scheduleApply(); });
-    observer.observe(document.body, { childList: true, subtree: true });
+  function editCustom() {
+    const form = `<div class="modal-backdrop"><form class="modal"><h2>自定义等级制转换</h2><p>“直接 GPA”填 0–4；“折算百分制”填 0–100 后按北大公式计算。</p><label class="radio"><input name="strategy" type="radio" value="direct" ${state.custom.strategy === 'direct' ? 'checked' : ''}> 直接 GPA</label><label class="radio"><input name="strategy" type="radio" value="score" ${state.custom.strategy === 'score' ? 'checked' : ''}> 折算百分制</label><div class="grid">${LETTERS.map(letter => `<label>${letter}<input data-letter="${letter}" type="number" step="0.1" value="${state.custom.values[letter] ?? ''}"></label>`).join('')}</div><footer><button type="button" data-modal="cancel">取消</button><button type="submit">保存</button></footer></form></div>`;
+    q(shadow, '.app').insertAdjacentHTML('beforeend', form); const modal = q(shadow, '.modal-backdrop');
+    q(modal, '[data-modal="cancel"]').addEventListener('click', () => { modal.remove(); render(); });
+    q(modal, 'form').addEventListener('submit', event => { event.preventDefault(); const values = {}; modal.querySelectorAll('[data-letter]').forEach(input => values[input.dataset.letter] = Number(input.value)); state.custom = { strategy: q(modal, 'input[name="strategy"]:checked').value, values }; state.preset = 'custom'; persist(); render(); });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
+  function open() { host.style.display = 'block'; launcher.style.display = 'none'; render(); }
+  function close() { host.style.display = 'none'; launcher.style.display = 'block'; }
+  function styles() { return `:host{all:initial}.app{position:fixed;inset:0;z-index:2147483646;overflow:auto;background:#333;color:#fff;font-family:Segoe UI,Microsoft YaHei,sans-serif;line-height:1.45}.app *{box-sizing:border-box}.app header,.controller,.overall,.semesters,.app footer{width:min(800px,calc(100% - 32px));margin-left:auto;margin-right:auto}.app header{padding:25px 0 12px}.headline{display:flex;align-items:center;gap:16px}.headline span{height:1px;flex:1;background:rgba(255,255,255,.6)}h1{margin:0;font-size:24px;font-weight:400;letter-spacing:.2em}.app header p{margin:12px 0 0;text-align:center;color:#ddd;font-size:13px}.controller{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 20px;padding:16px 0;color:lightblue;font-size:13px}.controller button{border:0;background:transparent;color:lightblue;padding:0;font:inherit;cursor:pointer}.controller button:hover{color:#fff}.controller label{display:flex;align-items:center;gap:6px}.controller select{border:1px solid lightblue;border-radius:4px;background:transparent;color:lightblue;padding:3px 22px 3px 7px}.controller option{background:#333;color:#fff}.controller .close{position:fixed;right:18px;top:15px;font-size:28px;color:#fff}.overall{display:flex;justify-content:center;gap:42px;padding:10px 0 22px}.overall div{display:grid;text-align:center}.overall b{font:600 25px ui-monospace,SFMono-Regular,Menlo,monospace;color:lightblue}.overall span{margin-top:2px;color:#ccc;font-size:12px}.semester{margin:14px 0;border:1px solid rgba(255,255,255,.22);border-radius:10px;overflow:hidden}.semester-head{display:flex;width:100%;align-items:center;gap:14px;border:0;background:rgba(255,255,255,.12);color:#fff;padding:13px 16px;text-align:left;cursor:pointer;font:inherit}.semester-head span{flex:1;font-size:18px}.semester-head b{font:13px ui-monospace,monospace;color:lightblue}.semester-head i{font-style:normal;transition:transform .15s}.collapsed .semester-head i{transform:rotate(-90deg)}.collapsed .courses{display:none}.course{display:grid;grid-template-columns:62px 1fr 85px;align-items:center;min-height:72px;border-top:1px solid rgba(0,0,0,.12);background:linear-gradient(90deg,rgba(255,255,255,.19),var(--course-color));color:#111}.credit,.grade{display:grid;text-align:center}.credit b,.grade b{font-size:27px;font-weight:500}.credit small,.grade small{font-size:11px}.course-info{display:grid;padding:12px 10px}.course-info b{font-size:19px;font-weight:500}.course-info span{margin-top:3px;font-size:12px}.hide-text .course>*{color:transparent!important;text-shadow:0 0 8px rgba(0,0,0,.6)}.hide-text .course{user-select:none}.app footer{padding:28px 0 45px;color:#ddd;text-align:center;font-size:12px}.app footer em{font-family:Georgia,serif;color:lightblue}.modal-backdrop{position:fixed;inset:0;z-index:2;display:grid;place-items:center;background:rgba(0,0,0,.58)}.modal{width:min(510px,calc(100% - 28px));padding:20px;border-radius:10px;background:#fff;color:#222}.modal h2{margin:0}.modal p{color:#666;font-size:13px}.radio{margin-right:15px;font-size:14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.grid label{display:grid;gap:4px;font:13px ui-monospace,monospace}.grid input{width:100%;border:1px solid #bbb;border-radius:4px;padding:7px}.modal footer{display:flex;justify-content:flex-end;gap:8px;width:auto;margin:18px 0 0;padding:0}.modal button{border:1px solid #aaa;border-radius:5px;background:#fff;padding:7px 13px;cursor:pointer}.modal button[type=submit]{border-color:#1a73e8;background:#1a73e8;color:#fff}@media(max-width:600px){.app header,.controller,.overall,.semesters,.app footer{width:calc(100% - 20px)}.controller{gap:10px 14px}.overall{gap:18px}.course{grid-template-columns:50px 1fr 68px}.credit b,.grade b{font-size:21px}.course-info b{font-size:16px}.course-info span{font-size:10px}}`; }
+  function init() {
+    if (host || !document.querySelector('.semester-block')) return;
+    host = document.createElement('div'); host.id = 'morrow-treehole-grade-viewer'; document.body.append(host); shadow = host.attachShadow({ mode: 'open' });
+    launcher = document.createElement('button'); launcher.textContent = '打开成绩增强视图'; launcher.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483647;border:0;border-radius:999px;background:#333;color:#fff;padding:10px 14px;box-shadow:0 4px 14px #0006;cursor:pointer'; launcher.addEventListener('click', open); document.body.append(launcher);
+    open(); watch?.disconnect();
+  }
+  function waitForGrades() { watch = new MutationObserver(init); watch.observe(document.documentElement, { childList: true, subtree: true }); init(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', waitForGrades, { once: true }); else waitForGrades();
 })();
