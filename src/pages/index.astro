@@ -33,8 +33,16 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				position: relative;
 				display: block;
 				margin: 0 0 1.4rem;
+				padding: 0;
+				border: 0;
+				background: none;
+				cursor: pointer;
 				width: 140px;
 				height: 140px;
+			}
+			.profile-frame:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 3px;
 			}
 			.sidebar .profile-photo {
 				width: 140px;
@@ -51,10 +59,6 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 			}
 			.sidebar .profile-photo.is-loaded {
 				opacity: 1;
-			}
-			.profile-frame {
-				position: relative;
-				cursor: pointer;
 			}
 			.profile-frame .photo-hint {
 				position: absolute;
@@ -242,7 +246,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				transition: opacity 0.2s ease;
 			}
 			.entry:hover {
-				background: #ededeb;
+				background: var(--bg-hover);
 			}
 			.entry:hover::after {
 				opacity: 1;
@@ -319,10 +323,6 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				background: transparent;
 				filter: grayscale(0.2);
 			}
-			.entry-logo.fotic-logo {
-				width: 42px;
-				filter: grayscale(0.1);
-			}
 			.entry-meta {
 				font-family: var(--font-mono);
 				font-size: 0.78rem;
@@ -359,7 +359,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 				transition: opacity 0.2s ease;
 			}
 			.award:hover {
-				background: #ededeb;
+				background: var(--bg-hover);
 			}
 			.award:hover::after {
 				opacity: 1;
@@ -468,18 +468,21 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 		<Header />
 		<main class="about-layout">
 			<aside class="sidebar">
-				<div class="profile-frame" id="photo-frame" title="Click to see another photo">
+				<button class="profile-frame" id="photo-frame" type="button" title="Click to see another photo" aria-label="Show another photo">
 					<img
 						id="profile-photo"
+						src="/生活照2.webp"
+						width="480"
+						height="360"
 						alt="Mingtian Yang portrait"
 						class="profile-photo"
 						loading="eager"
 					/>
 					<span class="photo-hint">Tap for a surprise</span>
-				</div>
+				</button>
 				<script is:inline>
 					(function () {
-						var photos = ['/生活照.jpg', '/生活照2.jpg', '/生活照3.jpg'];
+						var photos = ['/生活照.webp', '/生活照2.webp', '/生活照3.webp'];
 						var img = document.getElementById('profile-photo');
 						var frame = document.getElementById('photo-frame');
 						if (!img || !frame) return;

@@ -65,6 +65,8 @@ const today = new Date();
 
 <script is:inline>
 (function () {
+	// Hover tooltips are meaningless on touch devices — skip entirely.
+	if (window.matchMedia('(hover: none)').matches) return;
 	var tip = document.createElement('div');
 	tip.className = 'tip-float';
 	document.body.appendChild(tip);
@@ -105,5 +107,11 @@ const today = new Date();
 		var el = e.target.closest('[data-tip]');
 		if (el && showing) hide();
 	}, true);
+
+	// The tooltip is position:fixed, so it would detach from its anchor
+	// while scrolling — hide it instead.
+	document.addEventListener('scroll', function () {
+		if (showing) hide();
+	}, { capture: true, passive: true });
 })();
 </script>
