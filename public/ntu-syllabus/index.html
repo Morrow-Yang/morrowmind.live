@@ -15,17 +15,19 @@
   .card h2 { font-size:1rem; margin:0 0 10px; }
   textarea { width:100%; min-height:160px; font-family:ui-monospace, Menlo, monospace; font-size:.78rem; border:1px solid var(--line); border-radius:8px; padding:10px; resize:vertical; }
   label { display:block; font-size:.85rem; margin:10px 0 4px; }
-  input[type=date], input[type=number] { padding:7px 10px; border:1px solid var(--line); border-radius:8px; font-size:.9rem; }
-  .row { display:flex; gap:24px; flex-wrap:wrap; }
+  input[type=date], input[type=text], select { padding:7px 10px; border:1px solid var(--line); border-radius:8px; font-size:.9rem; }
+  .row { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end; }
+  .row > div { display:flex; flex-direction:column; }
   button { background:var(--accent); color:#fff; border:none; border-radius:8px; padding:10px 22px; font-size:.95rem; cursor:pointer; }
   button:disabled { background:#b9b3a8; cursor:default; }
+  button.ghost { background:#efece5; color:var(--ink); }
   details { font-size:.85rem; color:#4b5563; }
   summary { cursor:pointer; font-weight:600; color:var(--ink); }
   code { background:#efece5; padding:1px 5px; border-radius:4px; font-size:.8em; }
-  pre.snip { background:#26221c; color:#e8e2d4; padding:12px; border-radius:8px; font-size:.75rem; overflow-x:auto; }
   table.prev { border-collapse:collapse; width:100%; font-size:.85rem; margin-top:12px; }
   table.prev th, table.prev td { border:1px solid var(--line); padding:6px 9px; text-align:left; }
   table.prev th { background:#f0ede6; }
+  .del { background:none; color:#b91c1c; border:none; padding:2px 6px; font-size:.85rem; cursor:pointer; }
   .err { color:#b91c1c; font-size:.88rem; margin-top:10px; white-space:pre-wrap; }
   .ok { color:#166534; font-size:.88rem; margin-top:10px; }
 </style>
@@ -47,7 +49,7 @@
     <details style="margin-top:14px;">
       <summary>進階：也可以直接貼 HTML 原始碼</summary>
       <label for="htmlIn">把 HTML 貼在這裡：</label>
-      <textarea id="htmlIn" placeholder="<table>…</table>"></textarea>
+      <textarea id="htmlIn" placeholder="<table>…"></textarea>
     </details>
   </div>
 
@@ -63,11 +65,37 @@
         <input type="date" id="semEnd" value="2026-12-25">
       </div>
     </div>
-    <div class="sub" style="margin:8px 0 0">每門課會以每週重複事件建立，直到結束日為止。預設為 115-1 學期（16 週），請依實際校曆調整。</div>
+    <div class="sub" style="margin:8px 0 0">每門課會以每週重複事件建立，直到結束日為止。請依實際校曆調整。</div>
   </div>
 
   <div class="card">
-    <h2>第 3 步：轉換</h2>
+    <h2>第 3 步：手動加課（選用）</h2>
+    <div class="row">
+      <div><label>課程名稱</label><input type="text" id="mName" placeholder="例：投資學"></div>
+      <div><label>教室</label><input type="text" id="mRoom" placeholder="例：管二104"></div>
+      <div><label>教師</label><input type="text" id="mTeacher"></div>
+      <div>
+        <label>星期</label>
+        <select id="mDay">
+          <option value="1">一</option><option value="2">二</option><option value="3">三</option>
+          <option value="4">四</option><option value="5">五</option><option value="6">六</option>
+          <option value="7">日</option>
+        </select>
+      </div>
+      <div>
+        <label>開始節次</label>
+        <select id="mStart"></select>
+      </div>
+      <div>
+        <label>結束節次</label>
+        <select id="mEnd"></select>
+      </div>
+      <div><button class="ghost" id="mAdd" type="button">＋加入</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>第 4 步：轉換</h2>
     <button id="go">解析並預覽</button>
     <button id="dl" disabled>下載 .ics</button>
     <span id="msg"></span>
@@ -84,119 +112,93 @@ const PERIODS = {
   '9':['16:30','17:20'], '10':['17:30','18:20'], 'A':['18:25','19:15'],
   'B':['19:20','20:10'], 'C':['20:15','21:05'], 'D':['21:10','22:00']
 };
+const PKEYS = Object.keys(PERIODS);
 const DAY_CHARS = ['日','一','二','三','四','五','六'];
 
-let parsedEvents = [];
+let parsedCourses = [];   // 從 HTML 解析出的 {day:1..7, start, span, name, room, teacher}
+let manualCourses = [];   // 手動加入的，同上格式
+let lastEvents = [];
 
-function cellLines(cell){
-  const html = cell.innerHTML
-    .replace(/<\s*br\s*\/?\s*>/gi, '\n')
-    .replace(/<\/(div|p|li|tr|h\d)>/gi, '\n');
-  const tmp = document.createElement('div');
-  tmp.innerHTML = html;
-  return tmp.textContent.split('\n').map(s => s.trim()).filter(Boolean);
+// 填滿節次下拉選單
+for (const sel of ['mStart','mEnd']){
+  const el = document.getElementById(sel);
+  el.innerHTML = PKEYS.map(p => `<option value="${p}">第${p}節（${PERIODS[p][0]}–${PERIODS[p][1]}）</option>`).join('');
 }
+document.getElementById('mEnd').selectedIndex = 1;
 
-function parseTables(html){
+function parsePage(html){
   const doc = new DOMParser().parseFromString(html, 'text/html');
-  const tables = [...doc.querySelectorAll('table')];
-  const courses = [];   // {day:1..6, start:'3', span:2, name, room, teacher}
-  const errors = [];
-
-  for (const table of tables){
-    const rows = [...table.rows];
-    if (!rows.length) continue;
-
-    // 建 grid，記錄每格起始位置與 rowspan
-    const startAt = {}; // "r_c" -> {cell, rowspan}
-    const occupied = {}; // "r_c" -> true
-    for (let r = 0; r < rows.length; r++){
-      let c = 0;
-      for (const cell of rows[r].cells){
-        while (occupied[r + '_' + c]) c++;
-        const rs = cell.rowSpan || 1, cs = cell.colSpan || 1;
-        startAt[r + '_' + c] = {cell, rowspan: rs};
-        for (let dr = 0; dr < rs; dr++)
-          for (let dc = 0; dc < cs; dc++)
-            occupied[(r+dr) + '_' + (c+dc)] = true;
-        c += cs;
-      }
-    }
-
-    // 找表頭列：含 ≥4 個「一~六」格子
-    let headerRow = -1, dayCols = {};
-    for (let r = 0; r < Math.min(rows.length, 5); r++){
-      const found = {};
-      for (const key of Object.keys(startAt)){
-        const [rr, cc] = key.split('_').map(Number);
-        if (rr !== r) continue;
-        const t = startAt[key].cell.textContent.trim();
-        const di = DAY_CHARS.indexOf(t);
-        if (di >= 1 && di <= 6) found[cc] = di;
-      }
-      if (Object.keys(found).length >= 4){ headerRow = r; dayCols = found; break; }
-    }
-    if (headerRow < 0) continue;
-
-    // 逐列找節次
-    for (let r = headerRow + 1; r < rows.length; r++){
-      let period = null;
-      for (const key of Object.keys(startAt)){
-        const [rr] = key.split('_').map(Number);
-        if (rr !== r) continue;
-        const t = startAt[key].cell.textContent.trim();
-        if (/^(10|[0-9A-D])$/.test(t)){ period = t; break; }
-      }
-      if (!period || !PERIODS[period]) continue;
-
-      for (const [colStr, day] of Object.entries(dayCols)){
-        const entry = startAt[r + '_' + colStr];
-        if (!entry) continue; // 被上面 rowspan 蓋住 → 已在起始列處理過
-        const lines = cellLines(entry.cell);
-        if (!lines.length) continue;
-        courses.push({
-          day, start: period, span: entry.rowspan || 1,
-          name: lines[0] || '',
-          room: lines[1] || '',
-          teacher: lines.slice(2).join('、')
-        });
-      }
+  const courses = [];
+  const rows = [...doc.querySelectorAll('div.tr')];
+  for (const row of rows){
+    const cells = [...row.children].filter(el => el.classList.contains('td'));
+    if (cells.length < 2) continue;
+    // 第一格：三個 span = 開始時間 / 節次 / 結束時間
+    const spans = [...cells[0].querySelectorAll('span')].map(s => s.textContent.trim());
+    const period = spans.find(t => /^(10|[0-9A-D])$/.test(t));
+    if (!period || !PERIODS[period]) continue; // 表頭列會跳過
+    // 之後每格對應一個 weekday（一~六 = 1..6）
+    for (let i = 1; i < cells.length && i <= 6; i++){
+      const a = cells[i].querySelector('a');
+      if (!a) continue;
+      const ps = [...cells[i].querySelectorAll('p')].map(p => p.textContent.trim());
+      courses.push({
+        day: i, start: period, span: 1,
+        name: a.textContent.trim(),
+        room: ps[0] || '',
+        teacher: ps.slice(1).join('、')
+      });
     }
   }
-
-  if (!courses.length) errors.push('找不到課表表格。請確認貼上的是「課表」分頁的 table HTML（參考第 1 步說明）。');
-
-  // 合併同課程相鄰節次（rowspan 已合併的不受影響）
-  const pKeys = Object.keys(PERIODS);
-  courses.sort((a,b) => a.day - b.day || pKeys.indexOf(a.start) - pKeys.indexOf(b.start));
+  // 合併同課程相鄰節次
+  courses.sort((a,b) => a.day - b.day || PKEYS.indexOf(a.start) - PKEYS.indexOf(b.start));
   const merged = [];
   for (const c of courses){
     const prev = merged[merged.length-1];
     if (prev && prev.day === c.day && prev.name === c.name && prev.room === c.room &&
-        pKeys.indexOf(prev.start) + prev.span === pKeys.indexOf(c.start)){
+        PKEYS.indexOf(prev.start) + prev.span === PKEYS.indexOf(c.start)){
       prev.span += c.span;
     } else {
       merged.push({...c});
     }
   }
-  return {courses: merged, errors};
+  return merged;
 }
 
-function toEvents(courses, semStart, semEnd){
-  const pKeys = Object.keys(PERIODS);
+function allCourses(){ return [...parsedCourses, ...manualCourses]; }
+
+function toEvents(courses, semStart){
   return courses.map(c => {
-    const si = pKeys.indexOf(c.start);
-    const endP = pKeys[Math.min(si + c.span - 1, pKeys.length - 1)];
-    // 學期開始日視為週一（day=1）
+    const si = PKEYS.indexOf(c.start);
+    const endP = PKEYS[Math.min(si + c.span - 1, PKEYS.length - 1)];
     const d = new Date(semStart);
-    d.setDate(d.getDate() + (c.day - 1));
-    return {
-      ...c,
-      date: d,
-      startTime: PERIODS[c.start][0],
-      endTime: PERIODS[endP][1]
-    };
+    d.setDate(d.getDate() + (c.day - 1)); // 學期開始日視為週一（day=1）
+    return { ...c, date: d, startTime: PERIODS[c.start][0], endTime: PERIODS[endP][1] };
   });
+}
+
+function renderPreview(){
+  const prev = document.getElementById('preview');
+  const semStartVal = document.getElementById('semStart').value;
+  const courses = allCourses();
+  if (!courses.length){ prev.innerHTML = ''; document.getElementById('dl').disabled = true; return; }
+  lastEvents = toEvents(courses, new Date(semStartVal + 'T00:00:00'));
+  const rows = lastEvents.map((e, i) =>
+    `<tr><td>週${DAY_CHARS[e.day % 7]}</td><td>${e.startTime}–${e.endTime}</td>` +
+    `<td>${e.name}</td><td>${e.room}</td><td>${e.teacher}</td>` +
+    `<td><button class="del" data-i="${i}">刪除</button></td></tr>`
+  ).join('');
+  prev.innerHTML = `<table class="prev"><tr><th>星期</th><th>時間</th><th>課程</th><th>教室</th><th>教師</th><th></th></tr>${rows}</table>`;
+  prev.querySelectorAll('.del').forEach(btn => btn.addEventListener('click', () => {
+    const i = +btn.dataset.i;
+    const c = lastEvents[i];
+    const arr = manualCourses.some(m => m === c) ? manualCourses : parsedCourses;
+    const idx = arr === manualCourses ? manualCourses.indexOf(c)
+      : parsedCourses.findIndex(p => p.day === c.day && p.start === c.start && p.name === c.name && p.room === c.room);
+    if (idx >= 0) arr.splice(idx, 1);
+    renderPreview();
+  }));
+  document.getElementById('dl').disabled = false;
 }
 
 function pad(n){ return String(n).padStart(2,'0'); }
@@ -228,7 +230,7 @@ function buildICS(events, semEnd){
       `RRULE:FREQ=WEEKLY;UNTIL=${fmtUTC(until)}`,
       `SUMMARY:${esc(e.name)}`,
       `LOCATION:${esc(e.room)}`,
-      `DESCRIPTION:${esc('授課教師：' + (e.teacher || '—') + '｜星期' + DAY_CHARS[e.day] + ' 第' + e.start + '節起')}`,
+      `DESCRIPTION:${esc('授課教師：' + (e.teacher || '—') + '｜星期' + DAY_CHARS[e.day % 7] + ' 第' + e.start + '節起')}`,
       'END:VEVENT'
     );
   }
@@ -251,35 +253,50 @@ document.getElementById('fileIn').addEventListener('change', (e) => {
   reader.readAsText(f);
 });
 
+document.getElementById('mAdd').addEventListener('click', () => {
+  const msg = document.getElementById('msg');
+  const name = document.getElementById('mName').value.trim();
+  if (!name){ msg.className='err'; msg.textContent='手動加課：請填課程名稱。'; return; }
+  const s = document.getElementById('mStart').value;
+  const e = document.getElementById('mEnd').value;
+  const si = PKEYS.indexOf(s), ei = PKEYS.indexOf(e);
+  if (ei < si){ msg.className='err'; msg.textContent='手動加課：結束節次不能早於開始節次。'; return; }
+  manualCourses.push({
+    day: +document.getElementById('mDay').value,
+    start: s, span: ei - si + 1,
+    name,
+    room: document.getElementById('mRoom').value.trim(),
+    teacher: document.getElementById('mTeacher').value.trim()
+  });
+  msg.className='ok'; msg.textContent = ` 已加入「${name}」（共 ${allCourses().length} 個時段）。`;
+  document.getElementById('mName').value = '';
+  renderPreview();
+});
+
 document.getElementById('go').addEventListener('click', () => {
   const msg = document.getElementById('msg');
-  const prev = document.getElementById('preview');
-  msg.className = ''; msg.textContent = ''; prev.innerHTML = '';
-  document.getElementById('dl').disabled = true;
+  msg.className = ''; msg.textContent = '';
 
   const html = loadedHtml || document.getElementById('htmlIn').value.trim();
-  if (!html){ msg.className='err'; msg.textContent='請先選擇存檔的網頁檔案（或貼上 HTML）。'; return; }
+  if (html){
+    parsedCourses = parsePage(html);
+    if (!parsedCourses.length && !manualCourses.length){
+      msg.className='err'; msg.textContent='找不到課程。請確認存檔的是「課表」分頁（能看到格子課表的那一頁）。';
+      renderPreview(); return;
+    }
+  } else if (!manualCourses.length){
+    msg.className='err'; msg.textContent='請先選擇存檔的網頁檔案（或先手動加課）。'; return;
+  }
 
-  const semStart = document.getElementById('semStart').value;
-  const semEnd = document.getElementById('semEnd').value;
-  if (!semStart || !semEnd){ msg.className='err'; msg.textContent='請填寫學期開始與結束日。'; return; }
-
-  const {courses, errors} = parseTables(html);
-  if (errors.length){ msg.className='err'; msg.textContent = errors.join('\n'); return; }
-
-  parsedEvents = toEvents(courses, new Date(semStart+'T00:00:00'), new Date(semEnd+'T00:00:00'));
-
-  let rows = parsedEvents.map(e =>
-    `<tr><td>週${DAY_CHARS[e.day]}</td><td>${e.startTime}–${e.endTime}</td><td>${e.name}</td><td>${e.room}</td><td>${e.teacher}</td></tr>`
-  ).join('');
-  prev.innerHTML = `<table class="prev"><tr><th>星期</th><th>時間</th><th>課程</th><th>教室</th><th>教師</th></tr>${rows}</table>`;
-  msg.className='ok'; msg.textContent = ` 解析到 ${parsedEvents.length} 個上課時段，請確認無誤後下載。`;
-  document.getElementById('dl').disabled = false;
+  renderPreview();
+  msg.className='ok';
+  msg.textContent = ` 共 ${allCourses().length} 個上課時段（解析 ${parsedCourses.length}＋手動 ${manualCourses.length}），請確認無誤後下載。`;
 });
 
 document.getElementById('dl').addEventListener('click', () => {
   const semEnd = document.getElementById('semEnd').value;
-  const ics = buildICS(parsedEvents, new Date(semEnd+'T00:00:00'));
+  if (!semEnd){ const msg = document.getElementById('msg'); msg.className='err'; msg.textContent='請填寫學期結束日。'; return; }
+  const ics = buildICS(lastEvents, new Date(semEnd + 'T00:00:00'));
   const blob = new Blob(['\ufeff' + ics], {type:'text/calendar;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
