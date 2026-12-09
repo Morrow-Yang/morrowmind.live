@@ -1,5 +1,5 @@
 ---
-type IconName = 'email' | 'github' | 'wechat' | 'book' | 'xiaohongshu' | 'arxiv';
+type IconName = 'email' | 'github' | 'wechat' | 'book' | 'xiaohongshu' | 'arxiv' | 'globe';
 
 interface Props {
 	name: IconName;
@@ -10,6 +10,25 @@ interface Props {
 const { name, size = 24, class: className } = Astro.props;
 ---
 
+{
+	name === 'globe' && (
+		<svg
+			class={className}
+			viewBox="0 0 24 24"
+			aria-hidden="true"
+			width={size}
+			height={size}
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+		>
+			<circle cx="12" cy="12" r="10" />
+			<path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+		</svg>
+	)
+}
 {
 	name === 'email' && (
 		<svg
